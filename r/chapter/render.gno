@@ -29,10 +29,10 @@ var basePath = strings.TrimPrefix(unsafe.CurrentRealm().PkgPath(), "gno.land")
 //
 // Unknown paths return a short page, never a panic.
 func Render(path string) string {
-	path = strings.Trim(path, "/")
 	if i := strings.Index(path, "?"); i >= 0 {
 		path = path[:i]
 	}
+	path = strings.Trim(path, "/")
 	if path == "" {
 		return renderHome()
 	}
@@ -134,7 +134,7 @@ func renderNotFound() string {
 func renderOrg(slug string) string {
 	o, ok := getOrg(slug)
 	if !ok {
-		return "# Organisation not found\n\nNo organisation uses the slug " + code(sanitize.InlineText(slug)) + ". Go to " + link("the home page", "") + ".\n"
+		return "# Organisation not found\n\nNo organisation uses that slug. Go to " + link("the home page", "") + ".\n"
 	}
 	now := time.Now().Unix()
 	var b strings.Builder
@@ -226,7 +226,7 @@ func renderElection(slug, id string) string {
 	b.WriteString("| Seal your vote (commit) | " + fmtTime(e.tt.VotingStart) + " | " + fmtTime(e.tt.VotingEnd) + " |\n")
 	b.WriteString("| Open your vote (reveal) | " + fmtTime(e.tt.VotingEnd) + " | " + fmtTime(e.tt.RevealEnd) + " |\n\n")
 	b.WriteString("- Officer: " + code(e.officer.String()) + "\n")
-	b.WriteString("- Quorum: " + strconv.Itoa(e.quorum) + " opened votes\n\n")
+	b.WriteString("- Quorum (opened votes needed): " + strconv.Itoa(e.quorum) + "\n\n")
 
 	b.WriteString("## Voter roll\n\n")
 	rh := currentRollHash(e, now)
@@ -234,6 +234,8 @@ func renderElection(slug, id string) string {
 	switch {
 	case e.rollFrozen:
 		b.WriteString("- Roll hash (frozen): " + code(rh) + "\n")
+	case e.cancelled:
+		b.WriteString("- Roll hash: not stored, the election was cancelled\n")
 	case rh != "":
 		b.WriteString("- Roll hash (fixed, stored on the next action): " + code(rh) + "\n")
 	default:

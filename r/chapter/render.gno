@@ -277,8 +277,8 @@ func renderElection(slug, id string) string {
 
 	b.WriteString("## Ballots\n\n")
 	b.WriteString("| Sealed | Opened | Not opened |\n|---|---|---|\n")
-	sealed := e.commitments.Size()
-	opened := e.revealed.Size()
+	sealed := e.sealed
+	opened := e.opened
 	b.WriteString("| " + strconv.Itoa(sealed) + " | " + strconv.Itoa(opened) + " | " + strconv.Itoa(sealed-opened) + " |\n\n")
 	b.WriteString("Only opened votes are counted. Opened votes are public: " + link("see opened ballots", ep+"/ballots") + ".\n\n")
 
@@ -355,17 +355,21 @@ func renderBallots(slug, id string) string {
 	b.WriteString("# Opened ballots: election " + e.id + "\n\n")
 	b.WriteString(link("Back to the election", electionPath(slug, id)) + "\n\n")
 	b.WriteString("Each opened vote is public. Sealed votes that were never opened are listed without a choice.\n\n")
-	if e.commitments.Size() == 0 {
+	if e.sealed == 0 {
 		b.WriteString("No sealed votes.\n")
 		return b.String()
 	}
 	b.WriteString("| Voter | Sealed hash | Opened for |\n|---|---|---|\n")
-	e.commitments.Iterate("", "", func(key string, v any) bool {
-		choice := "not opened"
-		if c := e.revealed.Get(key); c != nil {
-			choice = code(c.(string))
+	e.roll.Iterate("", "", func(key string, v any) bool {
+		bl := v.(*ballot)
+		if bl.commitment == "" {
+			return false
 		}
-		b.WriteString("| " + code(key) + " | " + code(v.(string)) + " | " + choice + " |\n")
+		choice := "not opened"
+		if bl.choice != "" {
+			choice = code(bl.choice)
+		}
+		b.WriteString("| " + code(key) + " | " + code(bl.commitment) + " | " + choice + " |\n")
 		return false
 	})
 	return b.String()

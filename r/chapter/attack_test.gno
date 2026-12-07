@@ -35,7 +35,7 @@ func TestAttackCommitByNonMember(cur realm, t *testing.T) {
 	aborts(cur, t, ErrNotOnRoll, func() {
 		Commit(cross(cur), f.org, f.id, h)
 	})
-	uassert.Equal(t, 0, f.election().commitments.Size())
+	uassert.Equal(t, 0, f.election().sealed)
 }
 
 func TestAttackCommitBeforeVotingOpens(cur realm, t *testing.T) {
@@ -51,7 +51,7 @@ func TestAttackCommitBeforeVotingOpens(cur realm, t *testing.T) {
 	skipTo(f.tt.NominationEnd)
 	testing.SetRealm(testing.NewUserRealm(v))
 	aborts(cur, t, ErrVotingClosed, func() { Commit(cross(cur), f.org, f.id, h) }) // Gap
-	uassert.Equal(t, 0, f.election().commitments.Size())
+	uassert.Equal(t, 0, f.election().sealed)
 }
 
 func TestAttackCommitAfterVotingCloses(cur realm, t *testing.T) {
@@ -85,7 +85,7 @@ func TestAttackWrongSalt(cur realm, t *testing.T) {
 	aborts(cur, t, el.ErrSaltTooShort.Error(), func() {
 		Reveal(cross(cur), f.org, f.id, f.voters[0], "short")
 	})
-	uassert.Equal(t, 0, f.election().revealed.Size())
+	uassert.Equal(t, 0, f.election().opened)
 	// The right salt still works afterwards.
 	f.reveal(cur, v, f.voters[0])
 }
@@ -173,7 +173,7 @@ func TestAttackCopiedCommitment(cur realm, t *testing.T) {
 		Reveal(cross(cur), f.org, f.id, f.voters[0], saltFor(honest))
 	})
 	f.reveal(cur, honest, f.voters[0])
-	uassert.Equal(t, 1, f.election().revealed.Size())
+	uassert.Equal(t, 1, f.election().opened)
 }
 
 func TestAttackOfficerVoting(cur realm, t *testing.T) {

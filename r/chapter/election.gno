@@ -99,7 +99,7 @@ func AddVoters(cur realm, orgSlug, electionID, addresses string) {
 		panic(ErrNoAddresses)
 	}
 	for _, a := range batch {
-		e.roll.Set(a.String(), true)
+		e.roll.Set(a.String(), &ballot{})
 	}
 	added := len(batch)
 	chain.Emit("VotersAdded", "org", orgSlug, "election", electionID, "count", strconv.Itoa(added), "size", strconv.Itoa(e.roll.Size()))

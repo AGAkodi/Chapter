@@ -54,14 +54,17 @@ type election struct {
 	quorum    int
 	createdAt int64
 
-	roll       avl.Tree // address -> true
+	// roll maps each voter address to that voter's ballot record. One tree
+	// per election keeps storage low: sealing and opening a vote only update
+	// the record, they do not insert into another tree.
+	roll       avl.Tree // address -> *ballot
 	rollHash   string   // set once, at or after NominationStart
 	rollFrozen bool
 
-	candidates  avl.Tree // address -> *candidate
-	commitments avl.Tree // voter address -> commitment hex
-	revealed    avl.Tree // voter address -> candidate address
-	counts      avl.Tree // candidate address -> int
+	candidates avl.Tree // address -> *candidate
+	counts     avl.Tree // candidate address -> int
+	sealed     int      // ballots with a commitment
+	opened     int      // ballots successfully revealed
 
 	cancelled    bool
 	cancelReason string
@@ -69,6 +72,13 @@ type election struct {
 
 	certified bool
 	result    result
+}
+
+// ballot is one voter's record. Empty commitment means no sealed vote yet;
+// empty choice means not opened yet.
+type ballot struct {
+	commitment string
+	choice     string
 }
 
 type result struct {

@@ -23,9 +23,7 @@ func Commit(cur realm, orgSlug, electionID, commitment string) {
 	e := mustElection(orgSlug, electionID)
 	now := time.Now().Unix()
 	assertNotCancelled(e)
-	if !e.roll.Has(caller.String()) {
-		panic(ErrNotOnRoll)
-	}
+	b := ballotOf(e, caller)
 	if phaseOf(e, now) != el.PhaseVoting {
 		panic(ErrVotingClosed)
 	}
@@ -35,11 +33,12 @@ func Commit(cur realm, orgSlug, electionID, commitment string) {
 	if freezeRoll(e, now) {
 		emitFrozen(e)
 	}
-	replaced := e.commitments.Set(caller.String(), commitment)
-	kind := "new"
-	if replaced {
-		kind = "replaced"
+	kind := "replaced"
+	if b.commitment == "" {
+		kind = "new"
+		e.sealed++
 	}
+	b.commitment = commitment
 	chain.Emit("VoteSealed", "org", orgSlug, "election", electionID, "voter", caller.String(), "kind", kind)
 }
 
@@ -59,24 +58,21 @@ func Reveal(cur realm, orgSlug, electionID string, candidateAddr address, salt s
 	e := mustElection(orgSlug, electionID)
 	now := time.Now().Unix()
 	assertNotCancelled(e)
-	if !e.roll.Has(caller.String()) {
-		panic(ErrNotOnRoll)
-	}
+	b := ballotOf(e, caller)
 	if phaseOf(e, now) != el.PhaseReveal {
 		panic(ErrRevealClosed)
 	}
-	v := e.commitments.Get(caller.String())
-	if v == nil {
+	if b.commitment == "" {
 		panic(ErrNoSealedVote)
 	}
-	if e.revealed.Has(caller.String()) {
+	if b.choice != "" {
 		panic(ErrAlreadyRevealed)
 	}
 	if err := el.ValidateSalt(salt); err != nil {
 		panic(err.Error())
 	}
 	want := el.Commitment(orgSlug, electionID, caller.String(), candidateAddr.String(), salt)
-	if want != v.(string) {
+	if want != b.commitment {
 		panic(ErrRevealMismatch)
 	}
 	cv := e.counts.Get(candidateAddr.String())
@@ -86,7 +82,18 @@ func Reveal(cur realm, orgSlug, electionID string, candidateAddr address, salt s
 	if freezeRoll(e, now) {
 		emitFrozen(e)
 	}
-	e.revealed.Set(caller.String(), candidateAddr.String())
+	b.choice = candidateAddr.String()
+	e.opened++
 	e.counts.Set(candidateAddr.String(), cv.(int)+1)
 	chain.Emit("VoteOpened", "org", orgSlug, "election", electionID, "voter", caller.String(), "candidate", candidateAddr.String())
+}
+
+// ballotOf returns the caller's ballot record, or panics if the caller is
+// not on the roll.
+func ballotOf(e *election, voter address) *ballot {
+	v := e.roll.Get(voter.String())
+	if v == nil {
+		panic(ErrNotOnRoll)
+	}
+	return v.(*ballot)
 }

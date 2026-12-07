@@ -46,14 +46,14 @@ func TestHappyPath(cur realm, t *testing.T) {
 	for i, ch := range choices {
 		f.commit(cur, v[i], ch)
 	}
-	uassert.Equal(t, 10, e.commitments.Size())
+	uassert.Equal(t, 10, e.sealed)
 
 	// Reveal: everyone but v9.
 	skipTo(f.tt.VotingEnd)
 	for i := 0; i < 9; i++ {
 		f.reveal(cur, v[i], choices[i])
 	}
-	uassert.Equal(t, 9, e.revealed.Size())
+	uassert.Equal(t, 9, e.opened)
 
 	// Closed: certify by an outsider.
 	skipTo(f.tt.RevealEnd)

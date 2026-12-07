@@ -61,8 +61,8 @@ func main(cur realm) {
 // 100 100 true
 
 // Storage:
-// gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter: 653829
+// gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter: 332648
 // gno.land/r/test/load: 0
 
 // Gas:
-// 549009074
+// 489297669

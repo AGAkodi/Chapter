@@ -34,14 +34,14 @@ func Certify(cur realm, orgSlug, electionID string) string {
 		tallies = append(tallies, el.Tally{Candidate: key, Votes: value.(int)})
 		return false
 	})
-	out := el.PickOutcome(tallies, e.revealed.Size(), e.quorum)
+	out := el.PickOutcome(tallies, e.opened, e.quorum)
 
 	r := result{
 		status:      out.Status,
 		reason:      out.Reason,
 		topVotes:    out.Top,
-		committed:   e.commitments.Size(),
-		revealed:    e.revealed.Size(),
+		committed:   e.sealed,
+		revealed:    e.opened,
 		certifiedAt: now,
 		rollHash:    e.rollHash,
 	}

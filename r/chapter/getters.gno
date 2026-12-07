@@ -70,8 +70,8 @@ func ElectionResult(orgSlug, electionID string) ResultView {
 		Found:     true,
 		Phase:     phaseOf(e, now).String(),
 		Certified: e.certified,
-		Committed: e.commitments.Size(),
-		Revealed:  e.revealed.Size(),
+		Committed: e.sealed,
+		Revealed:  e.opened,
 		RollHash:  currentRollHash(e, now),
 	}
 	if e.certified {

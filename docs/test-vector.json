@@ -1,0 +1,55 @@
+{
+  "description": "Shared test vector. Gno tests and the browser helper must both match every entry. Computed with Python hashlib.sha256.",
+  "format": "chapter/v1|<orgSlug>|<electionID>|<voterAddress>|<candidateAddress>|<salt>",
+  "commitments": [
+    {
+      "org": "namteco",
+      "election": "1",
+      "voter": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+      "candidate": "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+      "salt": "Kq3vX9pLm2Rt8sWz",
+      "canonical": "chapter/v1|namteco|1|g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5|g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj|Kq3vX9pLm2Rt8sWz",
+      "commitment": "218f6f4b651ec05844693d879d26aab1c3768b32ae9ec7f545f55abf33cbd295"
+    },
+    {
+      "org": "namteco",
+      "election": "1",
+      "voter": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+      "candidate": "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+      "salt": "Kq3vX9pLm2Rt8sWy",
+      "canonical": "chapter/v1|namteco|1|g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5|g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj|Kq3vX9pLm2Rt8sWy",
+      "commitment": "c68c3ff30c9fa1af5f4ae2c394e409e714f9f12e20b4814c1f3bea66c79d9ca7"
+    },
+    {
+      "org": "demo-club",
+      "election": "42",
+      "voter": "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj",
+      "candidate": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+      "salt": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "canonical": "chapter/v1|demo-club|42|g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj|g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5|a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "commitment": "193db2945c1c5aa5583da3dad2e1e1eb3ebc01e1afbd12a2af4f8e3a2947df93"
+    },
+    {
+      "org": "student-union",
+      "election": "7",
+      "voter": "g1voter0000000000000000000000000000000000",
+      "candidate": "g1cand00000000000000000000000000000000000",
+      "salt": "_-_-_-_-_-_-_-_-",
+      "canonical": "chapter/v1|student-union|7|g1voter0000000000000000000000000000000000|g1cand00000000000000000000000000000000000|_-_-_-_-_-_-_-_-",
+      "commitment": "b33f707aa4b7a0680de74403cc1021eb81c62ab77db076014a9b00d79ad77e5b"
+    }
+  ],
+  "rolls": [
+    {
+      "addresses": [
+        "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+        "g1us8428u2a5satrlxzagqqa5m6vmuze025anjlj"
+      ],
+      "hash": "646cd926e732960eec723a6bb3c946d678853612f6f3aec78a7f8e241dc4ecd7"
+    },
+    {
+      "addresses": [],
+      "hash": "33e03c486b6530db7f1fb0f4812b0cbb9fdb0be01fc1d2028b0bf7a0422ed6f0"
+    }
+  ]
+}

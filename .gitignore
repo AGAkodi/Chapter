@@ -1,0 +1,23 @@
+# Secrets: never commit keys, mnemonics or keybases
+*.mnemonic
+mnemonic*
+*.key
+*.pem
+*.priv
+.env
+.env.*
+keys/
+keybase/
+**/gnokey-home/
+**/.gnokey/
+*.info
+*.db/
+secrets/
+
+# Local tooling output
+*.log
+!docs/verification-log.md
+node_modules/
+.DS_Store
+Thumbs.db
+tmp/

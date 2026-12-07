@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Chapter ballot helper</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="6" fill="#1B2A4A"/><path d="M6 18 L32 36 L58 18" stroke="#F7F6F2" stroke-width="3" fill="none"/><circle cx="32" cy="38" r="9" fill="#B4530A"/></svg>
+    <h1>Ballot helper</h1>
+  </header>
+
+  <ol class="steps" aria-label="Steps">
+    <li id="step-seal" class="on">1 Seal</li>
+    <li id="step-wait">2 Wait</li>
+    <li id="step-open">3 Open</li>
+  </ol>
+
+  <div class="tabs" role="group" aria-label="What do you want to do">
+    <button type="button" id="tab-seal" aria-pressed="true">Seal my vote</button>
+    <button type="button" id="tab-open" aria-pressed="false">Open my vote</button>
+  </div>
+
+  <p id="intro" class="hint">Fill in the election and your choice. The helper makes a sealed vote that hides your choice until you open it.</p>
+
+  <form id="form" novalidate>
+    <div class="field"><label for="org">Organisation</label><input id="org" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example namteco"></div>
+    <div class="field"><label for="eid">Election number</label><input id="eid" inputmode="numeric" autocomplete="off" placeholder="for example 1"></div>
+    <div class="field"><label for="me">Your address</label><input id="me" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="g1..."><span class="hint">The address of the key you will sign with. It must be on the roll.</span></div>
+    <div class="field">
+      <label for="cand">Candidate</label>
+      <select id="cand-pick" hidden aria-label="Pick a candidate from your pasted list"></select>
+      <input id="cand" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="g1... from the election page">
+      <details>
+        <summary>Paste the candidate list</summary>
+        <textarea id="cand-list" aria-label="Candidate list" placeholder="Paste the Candidates table from the election page"></textarea>
+        <span class="hint">The helper picks out every g1 address so you can choose one.</span>
+      </details>
+    </div>
+    <div class="field">
+      <label for="salt">Salt (your secret code)</label>
+      <input id="salt" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Press New salt">
+      <div class="pair" id="salt-tools">
+        <button type="button" id="new-salt">New salt</button>
+        <button type="button" id="download">Download my salt</button>
+      </div>
+    </div>
+    <div class="note warn" role="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="#B4530A" stroke-width="2" stroke-linejoin="round"/><path d="M12 10 v4 M12 17 v.5" stroke="#B4530A" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>If you lose your salt, your vote cannot be opened and will not count. The salt never leaves this page.</span>
+    </div>
+    <p id="error" class="note error" role="alert" hidden></p>
+    <button type="submit" class="primary" id="main">Seal my vote</button>
+  </form>
+
+  <section class="out" id="out" hidden aria-live="polite">
+    <div id="hash-box">
+      <h2>Your sealed vote</h2>
+      <p class="hash" id="hash"></p>
+    </div>
+    <h2 id="cmd-title">Command to seal (commit)</h2>
+    <pre class="cmd" id="cmd"></pre>
+    <button type="button" id="copy">Copy command</button>
+    <p class="hint" id="next"></p>
+  </section>
+
+  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. <a href="index.html">About Chapter</a></footer>
+</main>
+<script src="chapter.js"></script>
+<script src="helper.js"></script>
+</body>
+</html>

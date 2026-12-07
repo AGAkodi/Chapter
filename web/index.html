@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Chapter: elections where the rules run themselves</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<main class="wrap wide landing">
+  <nav class="top">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="6" fill="#1B2A4A"/><path d="M6 18 L32 36 L58 18" stroke="#F7F6F2" stroke-width="3" fill="none"/><circle cx="32" cy="38" r="9" fill="#B4530A"/></svg>
+      <span class="name">Chapter</span>
+    </div>
+    <div class="links"><a href="#how">How it works</a><a href="#limits">Limits</a><a href="REPO_URL">Code</a></div>
+  </nav>
+
+  <header class="hero">
+    <h1>Elections where the rules run themselves</h1>
+    <p>Chapter is a Gno.land realm for student unions, departments and clubs. The timetable is fixed, the voter roll is frozen and public, votes are sealed then opened, and anyone can certify the count.</p>
+    <div class="cta">
+      <a class="button primary" href="helper.html">Open the ballot helper</a>
+      <a class="button" href="GNOWEB_URL">See the demo election</a>
+    </div>
+  </header>
+
+  <section id="how">
+    <h2>How to vote in 3 steps</h2>
+    <div class="cards">
+      <div class="card"><span class="kicker">1 · Seal</span><strong>Seal your vote</strong><span>The helper hides your choice with a salt only you keep. You send the sealed hash.</span></div>
+      <div class="card"><span class="kicker">2 · Wait</span><strong>Wait for the reveal window</strong><span>Nobody can read sealed votes. You may change yours until voting closes.</span></div>
+      <div class="card"><span class="kicker">3 · Open</span><strong>Open your vote</strong><span>Send your choice and salt. The realm checks them against the seal and counts the vote.</span></div>
+    </div>
+  </section>
+
+  <section class="live">
+    <div>
+      <h2>Live on the Onyx testnet</h2>
+      <p>A complete demo election with 12 demo wallets, three candidates and a certified result. Demo wallets are not real voters.</p>
+    </div>
+    <dl>
+      <dt>Realm</dt><dd class="mono">REALM_PATH</dd>
+      <dt>Logic</dt><dd class="mono">PKG_PATH</dd>
+      <dt>Repo</dt><dd><a href="REPO_URL">REPO_URL</a></dd>
+      <dt>Video</dt><dd><a href="VIDEO_URL">VIDEO_URL</a></dd>
+    </dl>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>What the realm enforces</h2>
+      <ul>
+        <li>A timetable no one can change after creation</li>
+        <li>A roll that freezes when nomination opens, with a public hash candidates can attest</li>
+        <li>One counted vote per voter, checked against its seal</li>
+        <li>A result anyone can certify, and an office holder other realms can read</li>
+      </ul>
+    </div>
+    <div id="limits">
+      <h2>What it cannot fix</h2>
+      <ul>
+        <li>Not a secret ballot: votes are public after the reveal and tied to addresses</li>
+        <li>The roll is only as honest as the officer</li>
+        <li>Vote buying and coercion remain possible</li>
+        <li>Testnet demo only. Do not run official elections on it</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Built for the Gnome Tavern hackathon. Not affiliated with Gno.land. MIT licence.</footer>
+</main>
+</body>
+</html>

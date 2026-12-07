@@ -1,0 +1,138 @@
+// Chapter ballot helper logic. No network calls, no storage.
+// Works in browsers and in Node 20+ (globalThis.crypto.subtle).
+(function (root) {
+  'use strict';
+
+  // Set at deploy time by scripts/redeploy.sh. Values here are for the
+  // Onyx testnet and must be checked again on deploy day.
+  var CONFIG = {
+    realmPath: 'gno.land/r/REPLACE_WITH_ADDRESS/chapter',
+    chainId: 'onyx-1',
+    remote: 'https://rpc.onyx.testnets.gno.land:443',
+    gasFee: '10000ugnot',
+    gasWanted: '10000000',
+  };
+
+  var VERSION = 'chapter/v1';
+  var SALT_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+  function canonical(org, electionID, voter, candidate, salt) {
+    return [VERSION, org, electionID, voter, candidate, salt].join('|');
+  }
+
+  function toHex(buf) {
+    var bytes = new Uint8Array(buf);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      out += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+    }
+    return out;
+  }
+
+  function sha256Hex(text) {
+    var data = new TextEncoder().encode(text);
+    return root.crypto.subtle.digest('SHA-256', data).then(toHex);
+  }
+
+  function commitment(org, electionID, voter, candidate, salt) {
+    return sha256Hex(canonical(org, electionID, voter, candidate, salt));
+  }
+
+  function rollHash(sortedAddresses) {
+    return sha256Hex('chapter/roll/v1\n' + sortedAddresses.join('\n'));
+  }
+
+  // 20 characters from 62 symbols, about 119 bits. Rejection sampling keeps
+  // every symbol equally likely.
+  function newSalt(length) {
+    length = length || 20;
+    var out = '';
+    var buf = new Uint8Array(1);
+    while (out.length < length) {
+      root.crypto.getRandomValues(buf);
+      if (buf[0] < 248) { // 248 = 4 * 62
+        out += SALT_ALPHABET[buf[0] % 62];
+      }
+    }
+    return out;
+  }
+
+  // Same rules as electionlogic.ValidateSalt.
+  function saltError(salt) {
+    if (salt.length < 16) return 'The salt must be at least 16 characters.';
+    if (salt.length > 128) return 'The salt must be at most 128 characters.';
+    if (!/^[A-Za-z0-9_-]+$/.test(salt)) return 'The salt may only use letters, digits, - and _.';
+    return '';
+  }
+
+  function slugError(s) {
+    if (!/^[a-z0-9-]{3,32}$/.test(s)) return 'The organisation slug uses 3 to 32 lowercase letters, digits or -.';
+    return '';
+  }
+
+  function electionIDError(s) {
+    if (!/^[1-9][0-9]{0,18}$/.test(s)) return 'The election number is a whole number like 1 or 2.';
+    return '';
+  }
+
+  // Bech32 checksum check (BIP-173) for g1 addresses.
+  var CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+  function polymod(values) {
+    var GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+    var chk = 1;
+    for (var i = 0; i < values.length; i++) {
+      var top = chk >>> 25;
+      chk = ((chk & 0x1ffffff) << 5) ^ values[i];
+      for (var j = 0; j < 5; j++) {
+        if ((top >>> j) & 1) chk ^= GEN[j];
+      }
+    }
+    return chk >>> 0;
+  }
+  function isAddress(addr) {
+    if (typeof addr !== 'string' || addr.length !== 40 || addr.slice(0, 2) !== 'g1') return false;
+    var data = [];
+    for (var i = 2; i < addr.length; i++) {
+      var v = CHARSET.indexOf(addr[i]);
+      if (v < 0) return false;
+      data.push(v);
+    }
+    // hrp "g" expanded: [high bits of 'g'], 0, [low bits of 'g']
+    var hrp = [3, 0, 7];
+    return polymod(hrp.concat(data)) === 1;
+  }
+
+  function addressError(addr, label) {
+    if (!isAddress(addr)) return label + ' does not look like a Gno address. It starts with g1 and is 40 characters long.';
+    return '';
+  }
+
+  function txCommand(func, args, keyName) {
+    var parts = ['gnokey maketx call', '-pkgpath ' + CONFIG.realmPath, '-func ' + func];
+    for (var i = 0; i < args.length; i++) parts.push('-args ' + args[i]);
+    parts.push('-gas-fee ' + CONFIG.gasFee, '-gas-wanted ' + CONFIG.gasWanted,
+      '-chainid ' + CONFIG.chainId, '-remote ' + CONFIG.remote, keyName || 'mykey');
+    return parts.join(' \\\n  ');
+  }
+
+  // Pull every g1 address out of pasted text (for example the Candidates
+  // table copied from the election page).
+  function findAddresses(text) {
+    var found = (text || '').match(/g1[0-9a-z]{38}/g) || [];
+    var seen = {};
+    return found.filter(function (a) {
+      if (seen[a] || !isAddress(a)) return false;
+      seen[a] = true;
+      return true;
+    });
+  }
+
+  var api = {
+    CONFIG: CONFIG, canonical: canonical, commitment: commitment, rollHash: rollHash,
+    sha256Hex: sha256Hex, newSalt: newSalt, saltError: saltError, slugError: slugError,
+    electionIDError: electionIDError, isAddress: isAddress, addressError: addressError,
+    txCommand: txCommand, findAddresses: findAddresses,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Chapter = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

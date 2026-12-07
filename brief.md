@@ -224,7 +224,7 @@ Render routes (implement the path parsing yourself with `strings`; the docs only
 | `org/<slug>/office/<office>` | Current holder and past terms |
 | `about` | Limits and trust model, in plain language |
 
-Markdown features (tables, links between realm paths, relative links) are [TV]. Test them in gnodev before designing the pages. Images load only from gnoweb assets, `data:` SVG URIs, the IPFS gateway, and an allow-list including imgur and github [V: explore-with-gnoweb], so any visual in a page must be an inline `data:` SVG or a GitHub-hosted image.
+Markdown features: tables, headings, links between realm paths and inline code render in gnoweb [V: Spike F]. Images load only from gnoweb assets, `data:` SVG URIs, the IPFS gateway, and an allow-list including imgur and github [V: explore-with-gnoweb], so any visual in a page must be an inline `data:` SVG or a GitHub-hosted image.
 
 ## 11. Data model sketch
 
@@ -343,10 +343,10 @@ Checked and confirmed:
 Open items, each assigned to a phase in todo.md (status 7 Dec 2026, details in docs/verification-log.md):
 1. `time.Now()` behaviour in tests after `SkipHeights`. [V] It follows, 5 s per height.
 2. Hex encoding helper availability. [V] `encoding/hex` exists; Chapter keeps a local encoder.
-3. `p/` package resolution with `gnowork.toml`. [V] in `gno test`; gnodev check pending.
-4. Render path format and which Markdown features gnoweb renders. [TV] pending gnodev.
-5. gnoweb's generated forms and tab names. [TV] pending gnodev.
-6. How `gnokey maketx call` passes string arguments that contain commas or `|`. [TV] pending gnodev. The docs show one value per `-args` flag.
+3. `p/` package resolution with `gnowork.toml`. [V] works in `gno test` and gnodev.
+4. Render path format and Markdown features. [V] headings, tables, links, inline code render; `data:` images untested and unused.
+5. gnoweb tabs and forms. [V] Content, State, Source, Actions (`$help`, prints a gnokey command), Run.
+6. Commas and `|` in `-args`. [V] one `-args` is one argument; both pass intact.
 7. Address validation helper. [V] `address.IsValid()`.
 8. `IsUser()` versus `IsUserCall()`. [V] `IsUser()` is true for MsgCall and MsgRun; ballot actions require it.
 9. `chain.Emit` import path and signature. [V] `chain.Emit(typ string, attrs ...string)`.

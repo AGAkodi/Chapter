@@ -21,7 +21,8 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 ### Spike B: `p/` package in a workspace
 - Question: can `r/...` import a local `p/...` package through `gnowork.toml`?
 - Test: `r/spike` imports `gno.land/p/<addr>/electionlogic` and calls `PhaseDraft.String()`.
-- Result (gno test): works. gnodev check pending until the gnodev binary finishes downloading.
+- Result (gno test): works.
+- Result (gnodev v1.8.1): `gnodev -no-watch -empty-blocks ./p/electionlogic ./r/chapter` loads both and the realm resolves the local `p/` import. Checked 2026-12-07 by running `scripts/e2e-local.sh`.
 - Decision: keep the two-package layout (workspace).
 
 ### Spike C: caller and gating
@@ -72,3 +73,33 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 
 - 2026-12-07. Reveal window. brief.md allows `revealEnd >= votingEnd`. A zero-length reveal window means nobody can open a vote, so every election would end void. `ValidateTimetable` refuses `RevealEnd == VotingEnd` with "reveal window is empty". brief.md section 7 is updated.
 - 2026-12-07. Markdown escaping. User text (org names, statements, cancel reasons) is escaped with `gno.land/p/nt/markdown/sanitize/v0` (`InlineText`, `TableCell`) before it goes into Render output, so a statement cannot inject links or break a table. Source: `examples/gno.land/p/nt/markdown/sanitize/v0`.
+
+### Spike D: commas and `|` in `gnokey maketx call -args`
+- Test: `scripts/e2e-local.sh` sends `AddVoters` with six addresses joined by commas in one `-args`, and `Nominate` with the statement "Demo wallet v1, standing for class-rep. Plans: fees, timetable | notes." in one `-args`.
+- Result: both arrive intact. Each `-args` flag is one argument; commas and `|` need no escaping beyond normal shell quoting. The statement renders correctly inside a Markdown table because `sanitize.TableCell` escapes the pipe.
+- Source: `docs/users/interact-with-gnokey.md` (one `-args` per parameter). Decision: keep `AddVoters` with a comma list.
+
+### Spike F: Render in gnoweb
+- Test: gnodev's gnoweb at http://127.0.0.1:8888, page `/r/<addr>/chapter:org/demo-union/e/1`, during the E2E run.
+- Result: headings, bold text, tables, inline code, lists and links to `/r/<addr>/chapter:org/...` all render. gnoweb builds a "Contents" sidebar from the `##` headings and adds breadcrumb links for each path segment. The path after `:` reaches `Render` as written; query strings and trailing slashes are handled by Chapter's router (tested in filetests).
+- `data:` SVG images: not tested, because Chapter's pages use no images. The phase diagram and result card stay in the README and the video.
+- Gnoweb option `-web-html` is off by default, so raw HTML in Render output is not rendered. Chapter uses none.
+
+### Spike G: gnoweb surface
+- Tabs: Content (Render output), State (stored state), Source, Actions (`$help`) and Run (`$run`).
+- Actions lists every exported function with its doc comment, a form for the arguments, a Key/Address box and a mode switch ("Full Security": build, `gnokey sign`, `gnokey broadcast`; "Fast": one `maketx call`). It prints the ready-made gnokey command. It also has an expression evaluator for read-only calls such as `OfficeHolder("org","office")`.
+- A function link is `/r/<addr>/chapter$help&func=Commit`. The ballot helper still prints the full command because the generated one has `-args $''` placeholders and a high default gas fee.
+
+## Local end-to-end and deploy check (Phase 3 and 5 prep)
+
+- 2026-12-07. `scripts/e2e-local.sh` passed on gnodev v1.8.1: org, election, 6 voters, 3 candidates, roll frozen and attested, 6 seals, 6 openings, certified Elected, office holder read back with `vm/qeval`. Five attacks were refused with their exact panic messages: roll edit after nomination, reveal before voting closes, wrong salt, double reveal, early certify.
+- gnodev makes no empty blocks by default (`-empty-blocks=false`), so block time stands still without transactions. The script passes `-empty-blocks`. Source: `gnodev local -h`.
+- `scripts/redeploy.sh` was tested on the same gnodev node with a fresh key: it copied both packages, swapped the namespace to that key's address, dropped test files, and deployed. `vm/qrender` on the new path returned the home page. A second election then ran on that copy.
+- Deploy cost on gnodev (gas price 1 ugnot per 1000 gas): `p/electionlogic` 18,340,230 gas and 39,031 bytes (about 3.9 GNOT deposit); `r/chapter` 63,731,105 gas and 57,880 bytes (about 5.8 GNOT deposit). The first realm attempt with 50,000,000 gas wanted ran out of gas; the script now defaults to 70,000,000.
+- Per-call gas used on gnodev, 6-voter election (storage delta in bytes): CreateOrg 6.10M (2,987); CreateElection 8.05M (7,139); AddVoters with 6 addresses 12.53M (16,345); FreezeRoll 11.75M (88); Nominate 9.95M to 11.29M (3,225 to 5,251); AttestRoll 8.74M to 9.17M (20 to 48); Commit 9.91M to 10.13M (112 to 137); Reveal 11.39M to 12.10M (64); Certify 9.90M (1,088).
+
+## Security checklist pass (gno-security-guide sections 8 and 9)
+
+- 2026-12-07. All 11 exported crossing functions (CreateOrg, CreateElection, AddVoters, RemoveVoter, FreezeRoll, Cancel, Nominate, AttestRoll, Commit, Reveal, Certify) take `cur realm`, start with `cur.IsCurrent()`, and authorise with `cur.Previous().Address()`. No `address` parameter is used for authorisation.
+- Intentionally permissive: `FreezeRoll` and `Certify` may be called by anyone, by design (brief section 7, rules 2 and 10). They only do what the timetable already allows.
+- Getters (`OfficeHolder`, `IsOnRoll`, `RollHash`, `ElectionResult`) are pure reads and return value copies. No exported function returns a pointer. No `realm` value is stored. `unsafe` is used once, for the Render base path, never for authorisation. No coins are handled, so no `IsUserCall()` payment guard is needed.

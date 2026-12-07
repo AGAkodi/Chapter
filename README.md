@@ -1,0 +1,183 @@
+# Chapter
+
+Chapter is a Gno.land realm for small-organisation elections: student unions, departments, clubs. The timetable is fixed when the election is created, the voter roll freezes when nomination opens, votes are sealed and then opened, and anyone can certify the count. A certified result writes an office holder that other realms can import and check.
+
+Each election renders as a plain Markdown page in gnoweb that anyone can read, screenshot and print.
+
+- Realm: `REALM_PATH` (Onyx testnet, `onyx-1`). Deploy steps: [docs/deploy.md](docs/deploy.md)
+- Pure package: `PKG_PATH`
+- Live pages: GNOWEB_URL
+- Ballot helper: HELPER_URL
+- Demo video: VIDEO_URL
+
+Chapter is an entry for the Gnome Tavern hackathon. It is not affiliated with Gno.land.
+
+## Why
+
+Student and association elections in Nigeria are often disputed. News reports describe allegations of timetables changed mid-process, committees appointed without consensus, and results released outside the agreed process (reports concern FUOYE, UI, OOU, AAU Ekpoma and UNIZIK, among others). These are allegations, not established facts.
+
+A contract can remove some of the room for dispute:
+
+- The timetable cannot change after the election is created.
+- The roll cannot be edited silently after nomination opens. Its hash is public and candidates can attest to it.
+- Every vote that counts can be checked against its seal. The count is public and anyone can certify it.
+
+It cannot fix who controls the roll, vote buying, coercion, or a stolen key. See [Limits](#limits).
+
+## How an election runs
+
+![Phases: Draft, Nomination, Gap, Voting, Reveal, Closed, Certified. Cancel is possible before voting opens.](docs/phases.svg)
+
+| Phase | Who acts | What happens |
+|---|---|---|
+| Draft | officer | `AddVoters`, `RemoveVoter` build the roll |
+| Nomination | roll members | `Nominate` with a short statement. The roll freezes at the first call (or `FreezeRoll`, which anyone may call) |
+| Nomination or Gap | candidates | `AttestRoll` with the roll hash they checked |
+| Voting | roll members | `Commit` a sealed vote. It can be replaced until voting closes |
+| Reveal | roll members | `Reveal` the candidate and salt. The realm recomputes the seal and counts the vote |
+| Closed | anyone | `Certify` computes Elected, Tied or Void |
+| Certified | other realms | read `OfficeHolder` and `ElectionResult` |
+
+The officer can `Cancel` with a public reason, but only before voting opens.
+
+A sealed vote is `sha256("chapter/v1|<org>|<election id>|<voter address>|<candidate address>|<salt>")` in lowercase hex. Because the voter and election are inside the hash, a seal copied from someone else cannot be opened by the copier.
+
+## Step by step
+
+The examples use gnokey. Replace `<rpc>` with `https://rpc.onyx.testnets.gno.land:443`, `<realm>` with the realm path above, and `<key>` with your key name. Run each call with `-simulate only` first to see the gas, as the [gas docs](https://docs.gno.land/resources/gas-fees) recommend.
+
+1. Officer creates the organisation and the election. Times are unix seconds of block time.
+   ```sh
+   gnokey maketx call -pkgpath <realm> -func CreateOrg -args namteco -args "NAMTECO" \
+     -gas-fee 20000ugnot -gas-wanted 20000000 -broadcast -chainid onyx-1 -remote <rpc> <key>
+   gnokey maketx call -pkgpath <realm> -func CreateElection -args namteco -args class-rep \
+     -args 1797000000 -args 1797086400 -args 1797090000 -args 1797176400 -args 1797262800 -args 5 \
+     -gas-fee 20000ugnot -gas-wanted 20000000 -broadcast -chainid onyx-1 -remote <rpc> <key>
+   ```
+   The arguments after the office are nomination start, nomination end, voting start, voting end, reveal end and the quorum (opened votes needed). The call returns the election number.
+2. Officer adds the roll, up to 100 addresses per call, comma separated: `-func AddVoters -args namteco -args 1 -args g1...,g1...,g1...`
+3. Candidates stand during nomination: `-func Nominate -args namteco -args 1 -args "My statement"`, then check the roll hash on the election page and attest: `-func AttestRoll -args namteco -args 1 -args <roll hash>`.
+4. Voters open the [ballot helper](web/helper.html), choose a candidate, keep the salt (the helper offers a download), and send the `Commit` command it prints.
+5. After voting closes, voters use the helper's "Open my vote" tab and send the `Reveal` command.
+6. After the reveal deadline anyone runs `-func Certify -args namteco -args 1`.
+
+Read state without a transaction:
+
+```sh
+gnokey query vm/qrender -data "<realm>:org/namteco/e/1" -remote <rpc>
+gnokey query vm/qeval -data '<realm>.OfficeHolder("namteco","class-rep")' -remote <rpc>
+```
+
+Other realms can import the realm and call `OfficeHolder(org, office)`, `IsOnRoll(org, id, addr)`, `RollHash(org, id)` and `ElectionResult(org, id)`. All return value copies. `r/chapter/filetests/crossrealm_filetest.gno` shows a second realm doing this.
+
+## Architecture
+
+```
+web/helper.html  (browser, no network calls)
+   | prints the gnokey command, keeps the salt
+   v
+r/chapter  (realm: state, access control, events, Render pages, getters)
+   | calls pure functions
+   v
+p/electionlogic  (pure package: timetable, phases, seal hash, roll hash, outcome, validation)
+```
+
+- `p/electionlogic` holds the rules that need no state. Every function takes `now` as an argument, so boundaries are tested to the second.
+- `r/chapter` keeps all state in unexported `avl.Tree` values, one `ballot` record per voter. Every state-changing function takes `cur realm`, authorises with `cur.Previous().Address()`, panics on any rule violation (a panic reverts the whole transaction), and emits an event. Ballot actions also require `cur.Previous().IsUser()`, so another realm cannot vote on a user's behalf.
+- Tallies are counted on each reveal, so `Certify` costs the same for 10 voters or 1,000.
+- `web/` is plain HTML, CSS and JavaScript. It hashes with `crypto.subtle` and makes salts with `crypto.getRandomValues`. `node web/test.mjs` checks it against the same test vector as the Gno tests.
+
+## Rules and the tests that prove them
+
+Tests are in `r/chapter/*_test.gno` and `p/electionlogic/*_test.gno`. Each attack test asserts the exact panic message.
+
+| Rule (brief section 7) | Tests |
+|---|---|
+| 1. Timetable validated and fixed | `TestValidateTimetable`, `TestPhaseAtBoundaries`, `TestPhaseAtGap`, `TestAttackTimetableChange` |
+| 2. Roll edited only in Draft by the officer, then frozen and hashed | `TestAttackRollEditAfterNominationStart`, `TestAttackRollEditByNonOfficer`, `TestFreezeRollByAnyone`, `TestRemoveVoterInDraft`, `TestRollHashVector` |
+| 3. Officer not on the roll and not a candidate | `TestSetupRules`, `TestAttackOfficerVoting`, `TestAttackOfficerNominating` |
+| 4. Nomination by roll members, once, in Nomination | `TestNominationRules` |
+| 5. Attestation to the exact hash, before voting | `TestAttackAttestWrongHash`, `TestAttackNonCandidateAttest`, `TestAttestClosedAfterVotingStarts` |
+| 6. Seal format, one per voter, replaceable | `TestCommitmentVector`, `TestCommitmentBindsEveryField`, `TestCommitCanBeReplaced`, `TestAttackCommitBadFormat` |
+| 7. Only roll members commit, only in Voting | `TestAttackCommitByNonMember`, `TestAttackCommitBeforeVotingOpens`, `TestAttackCommitAfterVotingCloses`, `TestCodeRealmCannotVote` |
+| 8. Reveal must match, be in the window, name a candidate, happen once | `TestAttackWrongSalt`, `TestAttackWrongCandidate`, `TestAttackVoteForNonCandidate`, `TestAttackRevealBeforeVotingCloses`, `TestAttackRevealAfterDeadline`, `TestAttackDoubleReveal`, `TestAttackRevealWithoutCommit`, `TestAttackCopiedCommitment` |
+| 9. Unopened votes never count | `TestHappyPath`, `render_phases_filetest.gno` (committed and opened counts) |
+| 10. Certify after the deadline, by anyone, once | `TestAttackEarlyCertify`, `TestAttackDoubleCertify`, `TestCertifyByNonMemberSucceeds` |
+| 11. Elected, Tied or Void, no random tiebreak | `TestPickOutcome`, `TestOutcomeTie`, `TestOutcomeZeroReveals`, `TestOutcomeNoCandidates`, `TestOutcomeQuorumNotMet` |
+| 12. Cancel by the officer, before voting, with a reason, once | `TestCancelRules`, `TestAttackCancelAfterVotingOpens` |
+| 13. Certified result fixed; only Elected sets the office holder | `TestSecondElectionReplacesHolder`, `TestOutcomeTie`, `crossrealm_filetest.gno` |
+| 14. Violations panic and revert | every attack test |
+
+## Run the tests
+
+The toolchain runs on Linux or macOS (on Windows, use WSL2).
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gnolang/gno/master/misc/install.sh | sh
+export PATH="$PATH:$HOME/.gno/bin"
+gno fmt ./... && gno lint ./... && gno test ./...
+node web/test.mjs              # browser helper against docs/test-vector.json
+scripts/e2e-local.sh           # full election on a local gnodev node, about 5 minutes
+```
+
+Test status (7 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (55 tests plus 4 filetests); `node web/test.mjs` 80 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1.
+
+## Gas and storage
+
+Measured with the `Gas` and `Storage` filetest directives in `r/chapter/filetests/z_100voters_filetest.gno` (one election, 100 voters, 3 candidates, 100 seals, 100 reveals, certify).
+
+| Measure | Value |
+|---|---|
+| Storage for the whole 100-voter election | 332,648 bytes (about 33.3 GNOT of storage deposit at 100 ugnot per byte) |
+| Gas for the whole script | 489,297,669 |
+
+Per call on a local gnodev node (6-voter election, gas price 1 ugnot per 1000 gas, so 10M gas costs 0.01 GNOT):
+
+| Call | Gas used | Storage added |
+|---|---|---|
+| CreateOrg | 6.1M | 2,987 bytes |
+| CreateElection | 8.1M | 7,139 bytes |
+| AddVoters (6 addresses) | 12.5M | 16,345 bytes |
+| Nominate | 10.0M to 11.3M | 3,225 to 5,251 bytes |
+| AttestRoll | 8.7M to 9.2M | 20 to 48 bytes |
+| Commit (seal) | 9.9M to 10.1M | 112 to 137 bytes |
+| Reveal (open) | 11.4M to 12.1M | 64 bytes |
+| Certify | 9.9M | 1,088 bytes |
+| Deploy `p/electionlogic` | 18.3M | 39,031 bytes |
+| Deploy `r/chapter` | 63.7M | 57,880 bytes |
+
+An earlier design kept separate trees for the roll, seals and reveals and used 653,829 bytes. Merging them into one record per voter halved the storage.
+
+## Limits
+
+- Not a secret ballot. Votes are public after the reveal and tied to addresses. Vote buying and coercion remain possible.
+- The roll is only as honest as the officer. Chapter makes the officer's actions public. It cannot decide who should be on the roll.
+- Opening votes shows a running tally, so voters can see partial results and may choose not to open their vote. Unopened votes do not count.
+- A lost salt means the vote cannot be opened. The helper offers a download and warns about this.
+- Block time is approximate. Windows are only as precise as block time.
+- Testnet demo only. The testnet may reset. Do not run official elections on it.
+- The seeded demo election uses demo wallets, not real voters.
+
+## Pilot
+
+Not run yet. A shadow pilot with NAMTECO members is planned only once the group, office and dates are confirmed. Any numbers here will count real participants only.
+
+## Verification log
+
+Every finding about Gno behaviour is in [docs/verification-log.md](docs/verification-log.md), with the date, how it was tested and the source. Highlights:
+
+- `time.Now()` in tests follows `testing.SkipHeights` (5 seconds per height).
+- `cur.Previous().IsUser()` is true for both MsgCall and MsgRun; a call from another realm is refused.
+- The interrealm v2 docs say `cur.IsCurrent()` is always true for your own `cur`, while the security guide still asks for the check. Chapter keeps it as a harmless extra.
+- In `gno test`, `testing.SetRealm` applies only to the calling frame, and a recovered panic does not roll back state, so the realm validates a whole batch before writing.
+- Other users can read getters with `gnokey query vm/qeval`.
+
+## Credits
+
+- Gno.land docs and the gnolang/gno repository (v1.8.1).
+- Packages from `gno.land/p/nt`: `avl/v0`, `seqid/v0`, `ufmt/v0`, `markdown/sanitize/v0`, and in tests `uassert/v0`, `testutils/v0`.
+- Design made with Claude Design. Code written with an AI coding agent under the author's direction.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

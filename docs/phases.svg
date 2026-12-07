@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Chapter election phases</title>
+  <desc id="d">Draft, Nomination, Gap, Voting, Reveal, Closed, Certified, with Cancelled possible before voting opens.</desc>
+  <rect width="960" height="300" fill="#F7F6F2"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1B2A4A"/></marker>
+  </defs>
+  <g font-size="15" font-weight="700" text-anchor="middle">
+    <rect x="16" y="70" width="112" height="56" rx="10" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2"/><text x="72" y="103" fill="#1B2A4A">Draft</text>
+    <rect x="148" y="70" width="112" height="56" rx="10" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2"/><text x="204" y="103" fill="#1B2A4A">Nomination</text>
+    <rect x="280" y="70" width="112" height="56" rx="10" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2"/><text x="336" y="103" fill="#1B2A4A">Gap</text>
+    <rect x="412" y="70" width="112" height="56" rx="10" fill="#B4530A"/><text x="468" y="103" fill="#FFFFFF">Voting</text>
+    <rect x="544" y="70" width="112" height="56" rx="10" fill="#B4530A"/><text x="600" y="103" fill="#FFFFFF">Reveal</text>
+    <rect x="676" y="70" width="112" height="56" rx="10" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="2"/><text x="732" y="103" fill="#1B2A4A">Closed</text>
+    <rect x="808" y="70" width="136" height="56" rx="10" fill="#1B2A4A"/><text x="876" y="103" fill="#FFFFFF">Certified</text>
+    <rect x="148" y="214" width="244" height="50" rx="10" fill="#FBEAEA" stroke="#8F1D1D" stroke-width="2"/><text x="270" y="244" fill="#8F1D1D">Cancelled (with a reason)</text>
+  </g>
+  <g stroke="#1B2A4A" stroke-width="2" marker-end="url(#a)">
+    <line x1="128" y1="98" x2="146" y2="98"/><line x1="260" y1="98" x2="278" y2="98"/><line x1="392" y1="98" x2="410" y2="98"/>
+    <line x1="524" y1="98" x2="542" y2="98"/><line x1="656" y1="98" x2="674" y2="98"/><line x1="788" y1="98" x2="806" y2="98"/>
+  </g>
+  <g stroke="#8F1D1D" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)">
+    <path d="M72 126 V180 H200 V212"/><path d="M336 126 V212"/>
+  </g>
+  <g font-size="12.5" fill="#4A4A4A" text-anchor="middle">
+    <text x="72" y="50">roll is edited</text>
+    <text x="204" y="50">roll frozen, stand</text>
+    <text x="336" y="50">attest the roll</text>
+    <text x="468" y="50">seal your vote</text>
+    <text x="600" y="50">open your vote</text>
+    <text x="732" y="50">anyone certifies</text>
+    <text x="876" y="50">office holder set</text>
+    <text x="470" y="160">Times are fixed when the election is created. Phases follow block time.</text>
+    <text x="580" y="244" text-anchor="start">The officer can cancel only before voting opens.</text>
+  </g>
+</svg>

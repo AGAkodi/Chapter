@@ -24,19 +24,19 @@ Legend: [ ] todo. (MVP) must ship. (STRETCH) only after Phase 3 is green. (ASK) 
 
 Goal: a working local toolchain and answers to the open items that could change the design.
 
-- [ ] Create the repo `chapter` with the layout in brief.md section 8, an empty `gnowork.toml`, a `.gitignore`, a licence file (MIT or Apache-2.0), and `docs/verification-log.md`.
-- [ ] Install the toolchain with the one-line installer. Confirm `gno version`, `gnokey version`, `gnodev --help`. If it fails, build from source (needs Go 1.25+).
-- [ ] Create a dev key: `gnokey add chapter-dev`. Store the mnemonic outside the repo. (ASK) Monarch keeps the testnet key. The agent uses only local keys until deploy day.
-- [ ] Hello-world spike for the realm: counter realm with `Increment(cur realm)` and `Render`. Run `gno test`, run `gnodev .`, call it with `gnokey maketx call -chainid dev -remote 127.0.0.1:26657`, and view http://localhost:8888.
-- [ ] Spike A, time in tests: write a test that records `time.Now().Unix()`, calls `testing.SkipHeights(10)`, records it again, and logs the difference. Expected 50 seconds if it follows the docs. Log the result. If it does not advance, switch all time logic to an explicit `now` parameter and keep the realm layer thin.
-- [ ] Spike B, p/ package in a workspace: create `p/electionlogic` with one function and import it from `r/chapter`. Check `gno test` and `gnodev ./p/electionlogic ./r/chapter`. If gnodev fails to resolve it, apply the fallback: merge logic into the realm package as separate unexported files. Record the decision in the log.
-- [ ] Spike C, caller and gating: write tests for `cur.Previous().Address()`, `cur.IsCurrent()`, and `cur.Previous().IsUser()` using `testing.SetRealm(testing.NewUserRealm(addr))`. Also test a call from a second realm using `NewCodeRealm`. Log whether `IsUser()` is true for both MsgCall and MsgRun and whether to use `IsUserCall()` instead.
-- [ ] Spike D, strings: pass a string with commas and `|` through `gnokey maketx call -args`. Log how arguments are quoted. If commas are a problem, change `AddVoters` to accept one address per call plus a batch variant.
-- [ ] Spike E, helpers: check `gno doc` for `encoding/hex`, an address-validity function, and `chain.Emit`. Log import paths and signatures. If `hex` is missing, plan the local encoder.
-- [ ] Spike F, Render: in gnodev, render a page using a table, a heading, bold text, a link to `/r/<addr>/chapter:org/x`, and an inline `data:image/svg+xml` image. Record which ones work. Check how the path string arrives (empty path, trailing slashes, query strings).
-- [ ] Spike G, gnoweb surface: open the realm in gnoweb locally and list the tabs and any generated function forms. Log how a user gets a ready-made `gnokey` command.
-- [ ] Spike H, read access for other realms: write a tiny second realm that imports `r/chapter` and calls a non-crossing getter. Confirm it works in a test and in gnodev. Also find out whether any query endpoint (for example `vm/qeval`) can call a getter from outside.
-- [ ] Update brief.md section 14 with every spike result. Change [TV] to [V] where resolved, and record any design change.
+- [x] Create the repo `chapter` with the layout in brief.md section 8, an empty `gnowork.toml`, a `.gitignore`, a licence file (MIT or Apache-2.0), and `docs/verification-log.md`.
+- [x] Install the toolchain with the one-line installer. Confirm `gno version`, `gnokey version`, `gnodev --help`. If it fails, build from source (needs Go 1.25+).
+- [x] Create a dev key: `gnokey add chapter-dev`. Store the mnemonic outside the repo. (ASK) Monarch keeps the testnet key. The agent uses only local keys until deploy day.
+- [x] Hello-world spike for the realm: counter realm with `Increment(cur realm)` and `Render`. Run `gno test`, run `gnodev .`, call it with `gnokey maketx call -chainid dev -remote 127.0.0.1:26657`, and view http://localhost:8888.
+- [x] Spike A, time in tests: write a test that records `time.Now().Unix()`, calls `testing.SkipHeights(10)`, records it again, and logs the difference. Expected 50 seconds if it follows the docs. Log the result. If it does not advance, switch all time logic to an explicit `now` parameter and keep the realm layer thin.
+- [x] Spike B, p/ package in a workspace: create `p/electionlogic` with one function and import it from `r/chapter`. Check `gno test` and `gnodev ./p/electionlogic ./r/chapter`. If gnodev fails to resolve it, apply the fallback: merge logic into the realm package as separate unexported files. Record the decision in the log.
+- [x] Spike C, caller and gating: write tests for `cur.Previous().Address()`, `cur.IsCurrent()`, and `cur.Previous().IsUser()` using `testing.SetRealm(testing.NewUserRealm(addr))`. Also test a call from a second realm using `NewCodeRealm`. Log whether `IsUser()` is true for both MsgCall and MsgRun and whether to use `IsUserCall()` instead.
+- [x] Spike D, strings: pass a string with commas and `|` through `gnokey maketx call -args`. Log how arguments are quoted. If commas are a problem, change `AddVoters` to accept one address per call plus a batch variant.
+- [x] Spike E, helpers: check `gno doc` for `encoding/hex`, an address-validity function, and `chain.Emit`. Log import paths and signatures. If `hex` is missing, plan the local encoder.
+- [x] Spike F, Render: in gnodev, render a page using a table, a heading, bold text, a link to `/r/<addr>/chapter:org/x`, and an inline `data:image/svg+xml` image. Record which ones work. Check how the path string arrives (empty path, trailing slashes, query strings).
+- [x] Spike G, gnoweb surface: open the realm in gnoweb locally and list the tabs and any generated function forms. Log how a user gets a ready-made `gnokey` command.
+- [x] Spike H, read access for other realms: write a tiny second realm that imports `r/chapter` and calls a non-crossing getter. Confirm it works in a test and in gnodev. Also find out whether any query endpoint (for example `vm/qeval`) can call a getter from outside.
+- [x] Update brief.md section 14 with every spike result. Change [TV] to [V] where resolved, and record any design change.
 
 Exit check: all spikes logged, a chosen layout (workspace or single package), and a green hello-world.
 
@@ -46,16 +46,16 @@ Exit check: all spikes logged, a chosen layout (workspace or single package), an
 
 Goal: all rules that do not need realm state, fully tested.
 
-- [ ] `timetable.gno`: `Timetable` value type, `Validate(tt, now) error` (ordering and nominationStart in the future), and `PhaseAt(tt, now, cancelled, certified) Phase`. Phases: Draft, Nomination, Gap, Voting, Reveal, Closed, Certified, Cancelled.
-- [ ] Table-driven tests for every boundary (exactly at each timestamp, one second before and after).
-- [ ] `commitment.gno`: `Canonical(org, electionID, voter, candidate, salt) string` using the exact format in brief.md section 9, `Commitment(...) string` using `sha256.Sum256`, and a local lowercase hex encoder.
-- [ ] `docs/test-vector.json` with at least three fixed inputs and expected hashes. Tests assert against it. (The same file is used later by the browser helper.)
-- [ ] Tests: different voter, different election, different candidate, different salt, and empty fields each give a different hash. Reject salts shorter than 16 characters.
-- [ ] `roll.gno`: `RollHash(sortedAddresses []string) string` (join with `\n`, then hash with a version prefix, hex). Test that order and duplicates are handled by the caller and rejected here.
-- [ ] `outcome.gno`: `PickOutcome(counts, revealed, quorum) Outcome` returning Elected, Tied (with the tied set), or Void. No randomness.
-- [ ] Tests: unique maximum, two-way tie, three-way tie, one candidate, zero reveals, quorum not met, quorum exactly met.
-- [ ] Input validators: slug (`^[a-z0-9-]{3,32}$` implemented without regexp if unavailable), statement length, reason length, hex commitment format (64 lowercase hex).
-- [ ] Run fmt, lint, test. Add a coverage note to the log (list which branches each test hits).
+- [x] `timetable.gno`: `Timetable` value type, `Validate(tt, now) error` (ordering and nominationStart in the future), and `PhaseAt(tt, now, cancelled, certified) Phase`. Phases: Draft, Nomination, Gap, Voting, Reveal, Closed, Certified, Cancelled.
+- [x] Table-driven tests for every boundary (exactly at each timestamp, one second before and after).
+- [x] `commitment.gno`: `Canonical(org, electionID, voter, candidate, salt) string` using the exact format in brief.md section 9, `Commitment(...) string` using `sha256.Sum256`, and a local lowercase hex encoder.
+- [x] `docs/test-vector.json` with at least three fixed inputs and expected hashes. Tests assert against it. (The same file is used later by the browser helper.)
+- [x] Tests: different voter, different election, different candidate, different salt, and empty fields each give a different hash. Reject salts shorter than 16 characters.
+- [x] `roll.gno`: `RollHash(sortedAddresses []string) string` (join with `\n`, then hash with a version prefix, hex). Test that order and duplicates are handled by the caller and rejected here.
+- [x] `outcome.gno`: `PickOutcome(counts, revealed, quorum) Outcome` returning Elected, Tied (with the tied set), or Void. No randomness.
+- [x] Tests: unique maximum, two-way tie, three-way tie, one candidate, zero reveals, quorum not met, quorum exactly met.
+- [x] Input validators: slug (`^[a-z0-9-]{3,32}$` implemented without regexp if unavailable), statement length, reason length, hex commitment format (64 lowercase hex).
+- [x] Run fmt, lint, test. Add a coverage note to the log (list which branches each test hits).
 
 Exit check: all pure-package tests green, test vector committed.
 
@@ -65,24 +65,24 @@ Exit check: all pure-package tests green, test vector committed.
 
 Goal: every rule in brief.md section 7 enforced on-chain, with attack tests.
 
-- [ ] `state.gno`: unexported `avl.Tree` variables and structs from brief.md section 11. Use `seqid` for election IDs. No pointers returned from getters.
-- [ ] `CreateOrg`, `CreateElection` (officer only, validates timetable, stores the officer at creation, rejects an officer who is on the roll).
-- [ ] `AddVoters`, `RemoveVoter` (officer only, Draft only, validates addresses, rejects the officer and duplicates).
-- [ ] Roll freezing: on the first call that needs it at or after nominationStart, compute and store the roll hash from the AVL keys in sorted order. Make this idempotent. Add a public `FreezeRoll` that anyone may call.
-- [ ] `Nominate` (roll member, Nomination only, once per election, statement capped).
-- [ ] `AttestRoll` (candidate only, after freeze, before votingStart, must equal the stored hash).
-- [ ] `Commit` (roll member, Voting only, replaceable until votingEnd, format check).
-- [ ] `Reveal` (roll member, Reveal only, recompute and compare, candidate must exist, single successful reveal, increment counts).
-- [ ] `Certify` (anyone, after revealEnd, once, writes Result, writes office term only when Elected).
-- [ ] `Cancel` (officer only, before votingStart, requires reason).
-- [ ] Emit an event from each state-changing function.
-- [ ] Getters: `OfficeHolder`, `IsOnRoll`, `RollHash`, `ElectionResult` returning value copies.
-- [ ] Every crossing function starts with `cur.IsCurrent()` and uses `cur.Previous().Address()`. Ballot actions also require the user check chosen in Spike C.
-- [ ] Realm tests for the happy path with at least 10 voters, 3 candidates.
-- [ ] All attack tests listed in brief.md section 13, each asserting the specific panic message.
-- [ ] Cross-realm test: a second test realm reads `OfficeHolder` and `ElectionResult`.
-- [ ] Gas and storage: add filetests with `Gas` and `Storage` directives for a 100-voter election. Record per-function gas for Commit, Reveal, and Certify. If Certify exceeds a safe gas budget at 100 voters, switch to incremental tallies on Reveal (already planned) and keep Certify O(candidates).
-- [ ] Review pass against the checklist in the Gno security guide: every exported function is a pure read, takes `cur` with `IsCurrent()`, or is documented as intentionally permissive; no pointers to internal state returned; no `realm` stored in state; payment guards use `IsUserCall()` (none needed here).
+- [x] `state.gno`: unexported `avl.Tree` variables and structs from brief.md section 11. Use `seqid` for election IDs. No pointers returned from getters.
+- [x] `CreateOrg`, `CreateElection` (officer only, validates timetable, stores the officer at creation, rejects an officer who is on the roll).
+- [x] `AddVoters`, `RemoveVoter` (officer only, Draft only, validates addresses, rejects the officer and duplicates).
+- [x] Roll freezing: on the first call that needs it at or after nominationStart, compute and store the roll hash from the AVL keys in sorted order. Make this idempotent. Add a public `FreezeRoll` that anyone may call.
+- [x] `Nominate` (roll member, Nomination only, once per election, statement capped).
+- [x] `AttestRoll` (candidate only, after freeze, before votingStart, must equal the stored hash).
+- [x] `Commit` (roll member, Voting only, replaceable until votingEnd, format check).
+- [x] `Reveal` (roll member, Reveal only, recompute and compare, candidate must exist, single successful reveal, increment counts).
+- [x] `Certify` (anyone, after revealEnd, once, writes Result, writes office term only when Elected).
+- [x] `Cancel` (officer only, before votingStart, requires reason).
+- [x] Emit an event from each state-changing function.
+- [x] Getters: `OfficeHolder`, `IsOnRoll`, `RollHash`, `ElectionResult` returning value copies.
+- [x] Every crossing function starts with `cur.IsCurrent()` and uses `cur.Previous().Address()`. Ballot actions also require the user check chosen in Spike C.
+- [x] Realm tests for the happy path with at least 10 voters, 3 candidates.
+- [x] All attack tests listed in brief.md section 13, each asserting the specific panic message.
+- [x] Cross-realm test: a second test realm reads `OfficeHolder` and `ElectionResult`.
+- [x] Gas and storage: add filetests with `Gas` and `Storage` directives for a 100-voter election. Record per-function gas for Commit, Reveal, and Certify. If Certify exceeds a safe gas budget at 100 voters, switch to incremental tallies on Reveal (already planned) and keep Certify O(candidates).
+- [x] Review pass against the checklist in the Gno security guide: every exported function is a pure read, takes `cur` with `IsCurrent()`, or is documented as intentionally permissive; no pointers to internal state returned; no `realm` stored in state; payment guards use `IsUserCall()` (none needed here).
 - [ ] Optional: run the Gno contract review guide for AI agents (docs page "Contract review guide for AI agents") over the realm and log findings.
 
 Exit check: full realm test suite green, gas numbers recorded, security checklist ticked.
@@ -93,13 +93,13 @@ Exit check: full realm test suite green, gas numbers recorded, security checklis
 
 Goal: a working product in gnodev with readable pages.
 
-- [ ] `render.gno`: router for `` , `about`, `org/<slug>`, `org/<slug>/e/<id>`, `org/<slug>/office/<office>`. Unknown path returns a short friendly page, never a panic.
-- [ ] Election page layout: title, phase badge in words, a simple timetable table, roll hash with attestations ("3 of 4 candidates have attested"), candidate list with statements, committed versus revealed counts, result block with winner or tied or void and the reason, "how to verify" lines.
-- [ ] Phase-aware instructions on each election page: one sentence telling a voter what to do right now.
-- [ ] Use only the Markdown features confirmed in Spike F. If tables do not render, switch to lists.
-- [ ] Filetests for the Render output of each page in each phase (Draft, Nomination, Voting, Reveal, Closed, Certified, Cancelled). Use `--update-golden-tests` only after reading the diff.
-- [ ] Local E2E script `scripts/e2e-local.sh` using `gnokey maketx call` against gnodev: creates an org, an election, adds 6 voters, nominates 3 candidates, commits, reveals, certifies. Because gnodev has auto-funded keys, create the voter keys with `gnokey add`. Use short windows (for example 60 to 90 seconds each) so the script finishes in minutes.
-- [ ] Run the script, open the pages in the browser, fix anything confusing.
+- [x] `render.gno`: router for `` , `about`, `org/<slug>`, `org/<slug>/e/<id>`, `org/<slug>/office/<office>`. Unknown path returns a short friendly page, never a panic.
+- [x] Election page layout: title, phase badge in words, a simple timetable table, roll hash with attestations ("3 of 4 candidates have attested"), candidate list with statements, committed versus revealed counts, result block with winner or tied or void and the reason, "how to verify" lines.
+- [x] Phase-aware instructions on each election page: one sentence telling a voter what to do right now.
+- [x] Use only the Markdown features confirmed in Spike F. If tables do not render, switch to lists.
+- [x] Filetests for the Render output of each page in each phase (Draft, Nomination, Voting, Reveal, Closed, Certified, Cancelled). Use `--update-golden-tests` only after reading the diff.
+- [x] Local E2E script `scripts/e2e-local.sh` using `gnokey maketx call` against gnodev: creates an org, an election, adds 6 voters, nominates 3 candidates, commits, reveals, certifies. Because gnodev has auto-funded keys, create the voter keys with `gnokey add`. Use short windows (for example 60 to 90 seconds each) so the script finishes in minutes.
+- [x] Run the script, open the pages in the browser, fix anything confusing.
 
 Exit check: the E2E script passes end to end locally and the pages look right in gnoweb.
 
@@ -116,16 +116,16 @@ Constraints the designs must respect:
 - No claim of secrecy. Show a one-line honest note: "Your vote is public after the reveal."
 
 Deliverables:
-- [ ] Brand and style sheet: name Chapter, a simple mark, two colours plus neutrals, type scale, spacing. Keep it to one page.
-- [ ] Ballot helper page design (the key screen). Inputs: organisation slug, election ID, your address, candidate address (pick from a list pasted by the user or typed), and a salt that is generated for you with a "Download my salt" button. Outputs: the sealed hash, the exact `gnokey maketx call` command for Commit, and later the command for Reveal. A step indicator (1 Seal, 2 Wait, 3 Open). A warning that losing the salt means the vote cannot be opened.
-- [ ] States for the helper: empty, filled, generated, copied, error (bad address format, short salt), and reveal mode.
-- [ ] Result card visual: one printable page (A4 and phone width) that shows the result as the Render page does. Produce it as an inline SVG template that the Render function can embed as a `data:` URI if Spike F shows images render, otherwise use it only in the README and the demo video.
-- [ ] Phase diagram (Draft, Nomination, Gap, Voting, Reveal, Closed, Certified) as a clean SVG for the README and the video.
+- [x] Brand and style sheet: name Chapter, a simple mark, two colours plus neutrals, type scale, spacing. Keep it to one page.
+- [x] Ballot helper page design (the key screen). Inputs: organisation slug, election ID, your address, candidate address (pick from a list pasted by the user or typed), and a salt that is generated for you with a "Download my salt" button. Outputs: the sealed hash, the exact `gnokey maketx call` command for Commit, and later the command for Reveal. A step indicator (1 Seal, 2 Wait, 3 Open). A warning that losing the salt means the vote cannot be opened.
+- [x] States for the helper: empty, filled, generated, copied, error (bad address format, short salt), and reveal mode.
+- [x] Result card visual: one printable page (A4 and phone width) that shows the result as the Render page does. Produce it as an inline SVG template that the Render function can embed as a `data:` URI if Spike F shows images render, otherwise use it only in the README and the demo video.
+- [x] Phase diagram (Draft, Nomination, Gap, Voting, Reveal, Closed, Certified) as a clean SVG for the README and the video.
 - [ ] Pilot onboarding one-pager (printable, WhatsApp-friendly image): install a wallet or key, get test funds, find the election page, seal, open. Use screenshots from the real flow once Phase 5 is done.
-- [ ] Demo landing page (single static page) with the pitch, the deployment link, the repo link, and a "how to vote in 3 steps" block.
-- [ ] Review each design on a 360 px wide viewport and at desktop width. Check contrast and keyboard order.
-- [ ] Implement the helper page in `web/` as plain HTML, CSS, and JavaScript with no build step. Use `crypto.subtle.digest('SHA-256', ...)` and `crypto.getRandomValues`. The salt never leaves the browser. No analytics, no network calls.
-- [ ] Browser tests (Node script or a test page) that load `docs/test-vector.json` and assert the helper's hashes match the Gno tests byte for byte.
+- [x] Demo landing page (single static page) with the pitch, the deployment link, the repo link, and a "how to vote in 3 steps" block.
+- [x] Review each design on a 360 px wide viewport and at desktop width. Check contrast and keyboard order.
+- [x] Implement the helper page in `web/` as plain HTML, CSS, and JavaScript with no build step. Use `crypto.subtle.digest('SHA-256', ...)` and `crypto.getRandomValues`. The salt never leaves the browser. No analytics, no network calls.
+- [x] Browser tests (Node script or a test page) that load `docs/test-vector.json` and assert the helper's hashes match the Gno tests byte for byte.
 - [ ] Host the `web/` folder (GitHub Pages). Put the link in the README.
 - [ ] (STRETCH) Adena wallet integration so students can sign without `gnokey`. First read the Adena docs and log what it supports. Skip if it needs more than half a day.
 
@@ -138,8 +138,8 @@ Exit check: a first-time user can produce a valid sealed hash and the right comm
 Goal: the product live on Onyx with a complete, believable election on-chain.
 
 - [ ] (ASK) Monarch provides a funded Onyx address, funded through https://faucet.gno.land. The agent never handles the mnemonic. Deployment commands are run by Monarch or in a session where Monarch has unlocked the key.
-- [ ] Confirm the current testnet chain ID and RPC on https://docs.gno.land/resources/gnoland-networks/ (expected `onyx-1`, `https://rpc.onyx.testnets.gno.land:443`).
-- [ ] Check the faucet balance and the gas price: `gnokey query auth/gasprice -remote <rpc>`.
+- [x] Confirm the current testnet chain ID and RPC on https://docs.gno.land/resources/gnoland-networks/ (expected `onyx-1`, `https://rpc.onyx.testnets.gno.land:443`).
+- [x] Check the faucet balance and the gas price: `gnokey query auth/gasprice -remote <rpc>`.
 - [ ] Simulate then deploy the pure package: `gnokey maketx addpkg ... -simulate only`, then the real call with the suggested gas plus a margin. If a CLA error appears, sign at `gno.land/r/sys/cla` and retry.
 - [ ] Deploy the realm. Wait a few seconds and retry if a call fails right after deployment. If refused, check `https://gpas.latest.testnets.gno.land` with the exact path.
 - [ ] Verify with `gnokey query vm/qrender -data "gno.land/r/<g1addr>/chapter:" -remote <rpc>` and in gnoweb. Record the URLs.
@@ -147,7 +147,7 @@ Goal: the product live on Onyx with a complete, believable election on-chain.
 - [ ] Label seeded wallets clearly in the organisation description ("demo wallets, not real voters").
 - [ ] Run the three attack demonstrations on-chain and save the failed transaction outputs for the video.
 - [ ] Record the transaction hashes and Gnoscan links. Check which Gnoscan network shows Onyx and log it.
-- [ ] `scripts/redeploy.sh`: one command that redeploys everything to a fresh testnet. Test it on gnodev.
+- [x] `scripts/redeploy.sh`: one command that redeploys everything to a fresh testnet. Test it on gnodev.
 - [ ] Update the README deployment section.
 
 Exit check: a visitor can open the realm in gnoweb and see a completed demo election with a certified result.
@@ -188,11 +188,11 @@ Goal: show that an election result can control something else.
 ## Phase 8: Documentation and video (Tue 15 and Wed 16 Dec) (MVP)
 
 - [ ] README following brief.md section 12: pitch, problem (with "allegations" wording), phase diagram, step-by-step guide with the real commands, test instructions, deployment links, verification-log summary, and the full honest limits section.
-- [ ] Architecture section with the three layers and a data-flow diagram.
-- [ ] A "Rules and the tests that prove them" table mapping each rule in brief.md section 7 to a test name.
-- [ ] Gas and storage numbers from Phase 2 in a small table.
+- [x] Architecture section with the three layers and a data-flow diagram.
+- [x] A "Rules and the tests that prove them" table mapping each rule in brief.md section 7 to a test name.
+- [x] Gas and storage numbers from Phase 2 in a small table.
 - [ ] Pilot results section (or "not run" with the reason).
-- [ ] Credit every library and the Gno docs used.
+- [x] Credit every library and the Gno docs used.
 - [ ] Record the demo video (3 to 4 minutes) following brief.md section 12. Use the seeded election and the saved failed transactions. Add captions.
 - [ ] Upload the video, put the link in the README.
 - [ ] Re-read the README as a first-time visitor. Fix anything that needs context.

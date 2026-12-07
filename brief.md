@@ -84,7 +84,7 @@ Separation rules: the officer cannot be on the roll, a candidate, or a voter in 
 Times are unix seconds from block time. All five timestamps are set at creation and can never change.
 
 ```
-timetable: nominationStart < nominationEnd <= votingStart < votingEnd <= revealEnd
+timetable: nominationStart < nominationEnd <= votingStart < votingEnd < revealEnd (a zero-length reveal window is refused; see docs/verification-log.md)
 ```
 
 Phases are derived from the current block time plus two stored flags (cancelled, certified), not stored as a mutable "phase" field. This removes a whole class of stale-phase bugs.
@@ -197,7 +197,7 @@ Entry points:
 |---|---|---|
 | `CreateOrg(cur, slug, name)` | anyone | slug is lowercase letters, digits, hyphen. Caller becomes founder and officer |
 | `CreateElection(cur, org, office, nomStart, nomEnd, voteStart, voteEnd, revealEnd, quorum)` | officer | Returns the election ID. Times are int64 unix seconds |
-| `AddVoters(cur, org, electionID, addresses)` | officer, Draft only | Comma-separated string. Validate each address [TV: address validity helper] |
+| `AddVoters(cur, org, electionID, addresses)` | officer, Draft only | Comma-separated string. Validate each address with `address.IsValid()` [V] |
 | `RemoveVoter(cur, org, electionID, address)` | officer, Draft only | |
 | `Nominate(cur, org, electionID, statement)` | roll member | Statement capped at 280 characters |
 | `AttestRoll(cur, org, electionID, rollHash)` | candidate | Must equal the stored hash |
@@ -212,7 +212,7 @@ Importable getters (plain functions, no `cur`). A plain `/r/X` function called f
 - `RollHash(org, electionID string) string`
 - `ElectionResult(org, electionID string) ResultView`, a value struct
 
-Events: call `chain.Emit("EventType", "key", value)` after each major action [V: effective-gno]. Verify the exact signature and import path in Phase 0 [TV].
+Events: call `chain.Emit("EventType", "key", value)` after each major action [V: effective-gno]. Signature `chain.Emit(typ string, attrs ...string)`, import `"chain"` [V: gnovm/stdlibs/chain/emit_event.gno].
 
 Render routes (implement the path parsing yourself with `strings`; the docs only show that gnoweb passes a path string to `Render(path string) string` [V: explore-with-gnoweb]):
 
@@ -320,7 +320,7 @@ Checking a deployment: `gnokey query vm/qrender -data "gno.land/r/<g1addr>/chapt
 Testing idioms [V unless marked]:
 - Test functions that call crossing functions take the realm: `func TestX(cur realm, t *testing.T)` and call `Fn(cross(cur), ...)` [V: getting-started, minisocial].
 - Set the caller: `testing.SetRealm(testing.NewUserRealm(addr))` [V: minisocial]. The `testing` package also lists `SkipHeights`, `SetOriginCaller`, `SetOriginSend`, `IssueCoins`, `NewCodeRealm` [V: gno-stdlibs].
-- `testing.SkipHeights(n)` advances the timestamp by 5 seconds per height, in tests only [V: gno-stdlibs]. Whether `time.Now()` inside the code under test reflects this is [TV]. Check it in the Phase 0 spike. If it does not, build all time-dependent logic around an explicit `now` argument in the pure package and keep the realm layer a thin reader of `time.Now()`.
+- `testing.SkipHeights(n)` advances the timestamp by 5 seconds per height, in tests only [V: gno-stdlibs]. `time.Now()` inside the code under test follows it [V: Spike A]. Check it in the Phase 0 spike. If it does not, build all time-dependent logic around an explicit `now` argument in the pure package and keep the realm layer a thin reader of `time.Now()`.
 - Example tests: `func ExampleRender()` with an `// Output:` comment. Do not name a helper `init()` [V: gno-testing].
 - Filetests: files ending `_filetest.gno` in a `filetests/` directory, with `PKGPATH`, `SEND` and `MAXALLOC` directives on top and `Output`, `Error`, `Realm`, `Events`, `Gas`, `Storage` blocks at the bottom. Run with `gno test -run "_filetest.gno" .`, update expectations with `gno test --update-golden-tests .` [V: gno-testing]. The docs say filetest behaviour is less stable than `gno test` [V], so keep the main logic coverage in `_test.gno` files.
 - Output from `println` in an imported pure package cannot be checked with `// Output:` [V], so assert on return values.
@@ -340,19 +340,21 @@ Checked and confirmed:
 - Networks, chain IDs, RPCs, gnodev ports and flags [gnoland-networks, gnodev].
 - Namespaces equal to your address; custom namespaces not supported yet [gno-packages].
 
-Open items, each assigned to a phase in todo.md:
-1. `time.Now()` behaviour in tests after `SkipHeights`.
-2. Hex encoding helper availability (plan: write a local encoder).
-3. `p/` package resolution in gnodev with `gnowork.toml`.
-4. Render path format and which Markdown features gnoweb renders (tables, links).
-5. gnoweb's generated forms and tab names, and how a user gets a ready-made `gnokey` command (the minisocial page mentions a Docs tab).
-6. How `gnokey maketx call` passes string arguments that contain commas or `|`.
-7. Address validation helper for `AddVoters`.
-8. `IsUser()` versus `IsUserCall()` semantics for MsgCall and MsgRun.
-9. `chain.Emit` import path and signature.
-10. Whether other users can read non-crossing getters through a query endpoint such as `vm/qeval` (the docs list only `vm/qrender` for read access).
-11. Gnoscan network selection for Onyx.
-12. Adena wallet capabilities for the helper page (stretch).
+Open items, each assigned to a phase in todo.md (status 7 Dec 2026, details in docs/verification-log.md):
+1. `time.Now()` behaviour in tests after `SkipHeights`. [V] It follows, 5 s per height.
+2. Hex encoding helper availability. [V] `encoding/hex` exists; Chapter keeps a local encoder.
+3. `p/` package resolution with `gnowork.toml`. [V] in `gno test`; gnodev check pending.
+4. Render path format and which Markdown features gnoweb renders. [TV] pending gnodev.
+5. gnoweb's generated forms and tab names. [TV] pending gnodev.
+6. How `gnokey maketx call` passes string arguments that contain commas or `|`. [TV] pending gnodev. The docs show one value per `-args` flag.
+7. Address validation helper. [V] `address.IsValid()`.
+8. `IsUser()` versus `IsUserCall()`. [V] `IsUser()` is true for MsgCall and MsgRun; ballot actions require it.
+9. `chain.Emit` import path and signature. [V] `chain.Emit(typ string, attrs ...string)`.
+10. Reading getters from outside. [V] `vm/qeval` evaluates a getter expression read-only; other realms can import the getters.
+11. Gnoscan network selection for Onyx. [TV] check on deploy day.
+12. Adena wallet capabilities (stretch). [TV] not started.
+
+Design changes from the spikes: the reveal window must be longer than zero; `cur.IsCurrent()` is kept although the interrealm v2 page says it is always true for your own `cur` (see section 10).
 
 ## 15. Risks
 

@@ -45,3 +45,30 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 - `encoding/hex` exists in v1.8.1 (`EncodeToString`). Chapter keeps its own 10-line encoder in `p/electionlogic` so the hash format has no outside dependency; both give the same output (checked against Python in the test vector).
 - Address validation: the `address` type has `IsValid()` (bech32 check). Source: `gnovm/stdlibs/chain/address_test.gno`.
 - Events: `chain.Emit(typ string, attrs ...string)`, import `"chain"`. Source: `gnovm/stdlibs/chain/emit_event.gno`.
+
+### Spike H: read access for other realms and from outside
+- Question: can another realm import `r/chapter` and call a plain getter, and can a user read a getter without a transaction?
+- Test: `r/chapter/filetests/crossrealm_filetest.gno` runs as `gno.land/r/test/officeboard`, imports `r/chapter`, and calls `OfficeHolder` and `ElectionResult` after a certified election. It passes.
+- Outside reads: `gnokey query vm/qeval -data 'gno.land/r/<addr>/chapter.OfficeHolder("org","office")' -remote <rpc>` evaluates an expression in the realm read-only. Sources: `docs/builders/query-state-api.md`, `docs/users/interact-with-gnokey.md`.
+- Decision: keep the four getters as plain functions that return value copies.
+
+## Test-writing findings (Phase 2)
+
+- 2026-12-07. `testing.SetRealm` affects only the frame that calls it. Inside a closure, a `SetRealm` call is lost and the earlier caller leaks into the next crossing call. Fix: call `SetRealm` in the test body, or in a helper that makes the crossing call itself. Found by probing: a commit made from a closure was recorded under the previous voter. Source code: `gnovm/tests/stdlibs/testing/context_testing.gno`.
+- 2026-12-07. `uassert.AbortsWithMessage` with a `func(cur realm)` callback crosses again, so the test realm becomes the caller. Chapter uses the plain `func()` form and sets the caller first.
+- 2026-12-07. A function may have only one `realm` parameter named `cur`, and it must be the first one. The preprocessor refuses other names.
+- 2026-12-07. `testutils.TestAddress(name)` refuses names longer than 20 bytes. The test helper hashes the label first.
+- 2026-12-07. In `gno test`, a call recovered by `revive` keeps the state it changed before the panic. On-chain the whole transaction reverts. So `AddVoters` validates the whole batch before it writes anything, which gives the same result in both places.
+- 2026-12-07. `gno test --update-golden-tests` writes the `Gas` value one lower than the measured value, so the test then fails. The `Gas` line in `z_100voters_filetest.gno` is set by hand to the measured value. Seen in v1.8.1.
+
+## Gas and storage (Phase 2)
+
+- 2026-12-07. `r/chapter/filetests/z_100voters_filetest.gno`: one org, one election, 100 voters added in one call, 3 candidates, 100 commits, 100 reveals, certify.
+- First design kept separate trees per election for roll, commitments and reveals: Storage 653,829 bytes. After merging them into one `ballot` record per voter: Storage 332,648 bytes, Gas 489,297,669 for the whole script.
+- At 100 ugnot per byte the full 100-voter election locks about 33.3 GNOT of storage deposit on-chain, spread over the officer and the voters. Per-call gas on a live node is recorded below once measured with `-simulate only`.
+- Certify reads only the candidate counts, so its cost does not grow with the roll.
+
+## Design deviations
+
+- 2026-12-07. Reveal window. brief.md allows `revealEnd >= votingEnd`. A zero-length reveal window means nobody can open a vote, so every election would end void. `ValidateTimetable` refuses `RevealEnd == VotingEnd` with "reveal window is empty". brief.md section 7 is updated.
+- 2026-12-07. Markdown escaping. User text (org names, statements, cancel reasons) is escaped with `gno.land/p/nt/markdown/sanitize/v0` (`InlineText`, `TableCell`) before it goes into Render output, so a statement cannot inject links or break a table. Source: `examples/gno.land/p/nt/markdown/sanitize/v0`.

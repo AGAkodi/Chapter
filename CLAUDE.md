@@ -62,11 +62,12 @@ Structure
 - Keep logic in unexported functions behind a thin exported entry point.
 
 Access control
-- Every state-changing exported function takes `cur realm` as its first parameter and reads the caller with:
+- Every state-changing exported function takes `cur realm` as its first parameter and starts with:
   ```go
+  if !cur.IsCurrent() { panic("realm handle is not the live caller") }
   caller := cur.Previous().Address()
   ```
-  (Changed 7 Dec 2026: no `cur.IsCurrent()` check. Interrealm v2 section 5.2 says your own `cur` is always current; `IsCurrent()` is only for a realm value passed in by a caller. See docs/verification-log.md.)
+  (The docs disagree on whether the first line does anything; it is kept as defence in depth. See docs/verification-log.md.)
 - Authorise with `cur.Previous().Address()`. Never use an `address` parameter for authorisation. Do not use `unsafe.OriginCaller()` for authorisation.
 - Do not mix `unsafe.PreviousRealm()` into functions that already take `cur`.
 - Never store a `realm` value. Store the address.

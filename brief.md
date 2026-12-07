@@ -181,12 +181,13 @@ chapter/v1|<orgSlug>|<electionID>|<voterAddress>|<candidateAddress>|<salt>
 
 ## 10. Public API
 
-Crossing functions take `cur realm` first and read the caller only as:
+Crossing functions take `cur realm` first. Start every one with:
 
 ```go
+if !cur.IsCurrent() { panic("realm handle is not the live caller") }
 caller := cur.Previous().Address()
 ```
-Changed 7 Dec 2026: the earlier plan also called `cur.IsCurrent()` first. The interrealm v2 page (section 5.2) says your own `cur` is always current, so that check refuses nobody; `IsCurrent()` is for a realm value a caller passes in. Chapter takes no such parameter, so the check is dropped [V: gno-interrealm-v2 5.2]. Do not use `unsafe.OriginCaller()` for authorisation, since the docs call it Gno's `tx.origin` with the same phishing risk [V: effective-gno].
+Note (7 Dec 2026): the docs disagree on the first line. gno-security-guide section 8 and 9 ask for it. gno-interrealm-v2 section 5.2 says your own `cur` is always current, so the check refuses nobody. It costs nothing, so Chapter keeps it as defence in depth and to match the security checklist. Logged in docs/verification-log.md. Do not use `unsafe.OriginCaller()` for authorisation, since the docs call it Gno's `tx.origin` with the same phishing risk [V: effective-gno].
 
 For ballot actions (Nominate, AttestRoll, Commit, Reveal), also require `cur.Previous().IsUser()` so a contract cannot vote for someone [V: `IsUser()` is `IsUserCall() || IsUserRun()`, true for MsgCall and MsgRun, false for code realms; tested in Spike C].
 

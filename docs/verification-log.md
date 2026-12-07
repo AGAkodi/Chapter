@@ -31,10 +31,10 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 - Source code: `gnovm/stdlibs/chain/runtime/frame.gno`. `IsUser()` is `IsUserCall() || IsUserRun()`. `IsUserCall()` is true only for MsgCall (empty pkgpath). `IsUserRun()` is true for MsgRun (`<domain>/e/<addr>/run`).
 - Decision: ballot actions (Nominate, AttestRoll, Commit, Reveal) require `cur.Previous().IsUser()`. This allows MsgCall and MsgRun from the user's own key and refuses other realms.
 
-### `cur.IsCurrent()` on your own `cur` (design change)
-- Question: brief.md and CLAUDE.md say every crossing function should start with `if !cur.IsCurrent() { panic(...) }`.
-- Source: `docs/resources/gno-interrealm-v2.md` section 5.2: "Your `cur` is in the current realm-context from the moment the call arrives, so `cur.IsCurrent()` is always true and a check on it refuses nobody." `IsCurrent()` is meant for a realm value that a caller passes in (named `rlm`).
-- Decision: follow the docs. Chapter's functions take no `rlm` parameters, so they do not call `IsCurrent()`. Every crossing function still reads the caller only from `cur.Previous().Address()`. brief.md section 10 updated.
+### `cur.IsCurrent()` on your own `cur` (docs conflict)
+- Question: brief.md and CLAUDE.md say every crossing function should start with `if !cur.IsCurrent() { panic(...) }`. Is that right?
+- Sources disagree. `docs/resources/gno-interrealm-v2.md` section 5.2: your own `cur` is always current, so the check refuses nobody; `IsCurrent()` is meant for a realm value a caller passes in. `docs/resources/gno-security-guide.md` sections 8 and 9 still list "takes `cur realm` and authenticates via `cur.IsCurrent()`" and show it in the worked example.
+- Decision: keep the check. It costs nothing, satisfies the security checklist, and protects against a future change in semantics. Authorisation itself always comes from `cur.Previous().Address()`. brief.md section 10 notes the conflict.
 
 ### Abort assertions in tests
 - Question: how to assert that a crossing call panics with a given message.

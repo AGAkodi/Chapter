@@ -137,12 +137,12 @@ Exit check: a first-time user can produce a valid sealed hash and the right comm
 
 Goal: the product live on Onyx with a complete, believable election on-chain.
 
-- [ ] (ASK) Monarch provides a funded Onyx address, funded through https://faucet.gno.land. The agent never handles the mnemonic. Deployment commands are run by Monarch or in a session where Monarch has unlocked the key.
+- [x] (ASK) Monarch provides a funded Onyx address, funded through https://faucet.gno.land. The agent never handles the mnemonic. Deployment commands are run by Monarch or in a session where Monarch has unlocked the key.
 - [x] Confirm the current testnet chain ID and RPC on https://docs.gno.land/resources/gnoland-networks/ (expected `onyx-1`, `https://rpc.onyx.testnets.gno.land:443`).
 - [x] Check the faucet balance and the gas price: `gnokey query auth/gasprice -remote <rpc>`.
-- [ ] Simulate then deploy the pure package: `gnokey maketx addpkg ... -simulate only`, then the real call with the suggested gas plus a margin. If a CLA error appears, sign at `gno.land/r/sys/cla` and retry.
-- [ ] Deploy the realm. Wait a few seconds and retry if a call fails right after deployment. If refused, check `https://gpas.latest.testnets.gno.land` with the exact path.
-- [ ] Verify with `gnokey query vm/qrender -data "gno.land/r/<g1addr>/chapter:" -remote <rpc>` and in gnoweb. Record the URLs.
+- [x] Simulate then deploy the pure package: `gnokey maketx addpkg ... -simulate only`, then the real call with the suggested gas plus a margin. If a CLA error appears, sign at `gno.land/r/sys/cla` and retry.
+- [x] Deploy the realm. Wait a few seconds and retry if a call fails right after deployment. If refused, check `https://gpas.latest.testnets.gno.land` with the exact path.
+- [x] Verify with `gnokey query vm/qrender -data "gno.land/r/<g1addr>/chapter:" -remote <rpc>` and in gnoweb. Record the URLs.
 - [ ] Write `scripts/seed-testnet.sh`: create 12 test keys, fund them from the faucet or from the deployer, then run a complete election with realistic windows (use a short 10 to 20 minute timetable for the demo election). Keep test keys outside the repo.
 - [ ] Label seeded wallets clearly in the organisation description ("demo wallets, not real voters").
 - [ ] Run the three attack demonstrations on-chain and save the failed transaction outputs for the video.

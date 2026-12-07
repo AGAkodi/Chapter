@@ -4,9 +4,9 @@ Chapter is a Gno.land realm for small-organisation elections: student unions, de
 
 Each election renders as a plain Markdown page in gnoweb that anyone can read, screenshot and print.
 
-- Realm: `REALM_PATH` (Onyx testnet, `onyx-1`). Deploy steps: [docs/deploy.md](docs/deploy.md)
-- Pure package: `PKG_PATH`
-- Live pages: GNOWEB_URL
+- Realm: `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter` (Onyx testnet, `onyx-1`). Deploy steps: [docs/deploy.md](docs/deploy.md)
+- Pure package: `gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic`
+- Live pages: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter
 - Ballot helper: HELPER_URL
 - Demo video: VIDEO_URL
 

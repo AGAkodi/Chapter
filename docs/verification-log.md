@@ -103,3 +103,11 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 - 2026-12-07. All 11 exported crossing functions (CreateOrg, CreateElection, AddVoters, RemoveVoter, FreezeRoll, Cancel, Nominate, AttestRoll, Commit, Reveal, Certify) take `cur realm`, start with `cur.IsCurrent()`, and authorise with `cur.Previous().Address()`. No `address` parameter is used for authorisation.
 - Intentionally permissive: `FreezeRoll` and `Certify` may be called by anyone, by design (brief section 7, rules 2 and 10). They only do what the timetable already allows.
 - Getters (`OfficeHolder`, `IsOnRoll`, `RollHash`, `ElectionResult`) are pure reads and return value copies. No exported function returns a pointer. No `realm` value is stored. `unsafe` is used once, for the Render base path, never for authorisation. No coins are handled, so no `IsUserCall()` payment guard is needed.
+
+## Onyx deployment
+
+- 2026-12-07. Deployer key `chapter-deployer` (made in gnokey by Monarch; the agent never saw the passphrase or recovery phrase), address `g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp`, funded with 300 GNOT.
+- `gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic`: simulated 14,400,638 gas, deployed at height 1,696,929, tx `t7IKFxEermWh87B1CDLFOaXf7all6mGp6IIKTZ4pxXI=`.
+- `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter`: simulated 50,622,677 gas, deployed at height 1,697,055, tx `ccBT+xoWFPyWXhy/8pr4tHFYgKxMhv7LfcWK+KB8iLo=`.
+- Gas on Onyx was lower than on gnodev (14.4M versus 18.3M, 50.6M versus 63.7M). No CLA signature was needed.
+- Checked with `gnokey query vm/qrender -data "gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter:"`, which returns the home page. Live gnoweb page: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter (gnoweb marks it as a "Community realm"). `https://latest.testnets.gno.land/...` redirects (HTTP 302).

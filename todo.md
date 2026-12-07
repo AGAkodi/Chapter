@@ -191,11 +191,11 @@ Goal: show that an election result can control something else.
 - [x] Architecture section with the three layers and a data-flow diagram.
 - [x] A "Rules and the tests that prove them" table mapping each rule in brief.md section 7 to a test name.
 - [x] Gas and storage numbers from Phase 2 in a small table.
-- [ ] Pilot results section (or "not run" with the reason).
+- [x] Pilot results section (or "not run" with the reason).
 - [x] Credit every library and the Gno docs used.
 - [ ] Record the demo video (3 to 4 minutes) following brief.md section 12. Use the seeded election and the saved failed transactions. Add captions.
 - [ ] Upload the video, put the link in the README.
-- [ ] Re-read the README as a first-time visitor. Fix anything that needs context.
+- [x] Re-read the README as a first-time visitor. Fix anything that needs context.
 
 Exit check: a judge can understand and run the project from the README alone.
 

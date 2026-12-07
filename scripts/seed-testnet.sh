@@ -35,7 +35,10 @@ keys)
   echo "  gnokey maketx send -send 40000000ugnot -to $(key_addr $OFFICER) -gas-fee 20000ugnot -gas-wanted 2000000 -broadcast -chainid $CHAINID -remote $REMOTE <your-key>"
   ;;
 run)
+  want=${VOTER_FUND%ugnot}
   for v in $VOTERS; do
+    # Skip voters funded by an earlier, interrupted run.
+    if [ "$(balance "$(key_addr "$v")")" -ge "$want" ]; then log "$v already funded"; continue; fi
     log "funding $v with $VOTER_FUND"
     fund "$OFFICER" "$(key_addr "$v")" "$VOTER_FUND"
   done

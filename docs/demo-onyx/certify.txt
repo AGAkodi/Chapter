@@ -1,0 +1,14 @@
+Enter password.
+("Elected" string)
+
+
+OK!
+GAS WANTED: 20000000
+GAS USED:   9897695
+HEIGHT:     1697453
+STORAGE DELTA:  1088 bytes
+STORAGE FEE:    108800ugnot
+TOTAL TX COST:  128800ugnot
+EVENTS:     [{"type":"Certified","attrs":[{"key":"org","value":"chapter-demo"},{"key":"election","value":"1"},{"key":"status","value":"Elected"},{"key":"winner","value":"g1qe9fym0hx2lyv03mvg8g5xeje6mppy7tkasm3t"},{"key":"revealed","value":"12"},{"key":"committed","value":"12"}],"pkg_path":"gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter"},{"bytes_delta":1088,"fee_delta":{"denom":"ugnot","amount":108800},"pkg_path":"gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter"}]
+INFO:       
+TX HASH:    qKW42A/Rh/T7DLEt/LOcZaZYtGaZZ9yHRnov0LdqeUs=

@@ -143,12 +143,12 @@ Goal: the product live on Onyx with a complete, believable election on-chain.
 - [x] Simulate then deploy the pure package: `gnokey maketx addpkg ... -simulate only`, then the real call with the suggested gas plus a margin. If a CLA error appears, sign at `gno.land/r/sys/cla` and retry.
 - [x] Deploy the realm. Wait a few seconds and retry if a call fails right after deployment. If refused, check `https://gpas.latest.testnets.gno.land` with the exact path.
 - [x] Verify with `gnokey query vm/qrender -data "gno.land/r/<g1addr>/chapter:" -remote <rpc>` and in gnoweb. Record the URLs.
-- [ ] Write `scripts/seed-testnet.sh`: create 12 test keys, fund them from the faucet or from the deployer, then run a complete election with realistic windows (use a short 10 to 20 minute timetable for the demo election). Keep test keys outside the repo.
-- [ ] Label seeded wallets clearly in the organisation description ("demo wallets, not real voters").
-- [ ] Run the three attack demonstrations on-chain and save the failed transaction outputs for the video.
+- [x] Write `scripts/seed-testnet.sh`: create 12 test keys, fund them from the faucet or from the deployer, then run a complete election with realistic windows (use a short 10 to 20 minute timetable for the demo election). Keep test keys outside the repo.
+- [x] Label seeded wallets clearly in the organisation description ("demo wallets, not real voters").
+- [x] Run the three attack demonstrations on-chain and save the failed transaction outputs for the video.
 - [ ] Record the transaction hashes and Gnoscan links. Check which Gnoscan network shows Onyx and log it.
 - [x] `scripts/redeploy.sh`: one command that redeploys everything to a fresh testnet. Test it on gnodev.
-- [ ] Update the README deployment section.
+- [x] Update the README deployment section.
 
 Exit check: a visitor can open the realm in gnoweb and see a completed demo election with a certified result.
 

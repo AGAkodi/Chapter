@@ -46,12 +46,43 @@ key_addr() {
 }
 
 # tx KEY SUBCOMMAND ARGS...: sign with a $KEYHOME key and broadcast.
+# A dropped connection during the simulation step is retried: nothing was
+# broadcast yet, so a retry cannot apply the transaction twice. Any other
+# failure is returned as it is.
 tx() {
   local key=$1; shift
-  printf '\n' | gnokey maketx "$@" \
-    -gas-fee "$GAS_FEE" -gas-wanted "$GAS_WANTED" \
-    -broadcast -chainid "$CHAINID" -remote "$REMOTE" \
-    -insecure-password-stdin -home "$KEYHOME" "$key"
+  local out rc try
+  for try in 1 2 3 4 5; do
+    rc=0
+    out=$(printf '\n' | gnokey maketx "$@" \
+      -gas-fee "$GAS_FEE" -gas-wanted "$GAS_WANTED" \
+      -broadcast -chainid "$CHAINID" -remote "$REMOTE" \
+      -insecure-password-stdin -home "$KEYHOME" "$key" 2>&1) || rc=$?
+    if [ $rc -ne 0 ] && grep -q 'unable to send request' <<<"$out" && grep -q 'simulate tx' <<<"$out"; then
+      log "connection dropped before broadcast, retrying ($try)"
+      sleep $((try * 5))
+      continue
+    fi
+    break
+  done
+  printf '%s\n' "$out"
+  return $rc
+}
+
+# query ARGS...: gnokey query with retries (reads are always safe to repeat).
+query() {
+  local try out
+  for try in 1 2 3 4 5; do
+    if out=$(gnokey query "$@" -remote "$REMOTE" 2>&1); then printf '%s\n' "$out"; return 0; fi
+    sleep $((try * 3))
+  done
+  printf '%s\n' "$out" >&2
+  return 1
+}
+
+# balance ADDR: ugnot balance as a number.
+balance() {
+  query "bank/balances/$1" | grep -oE '[0-9]+ugnot' | grep -oE '[0-9]+' || echo 0
 }
 
 # call KEY FUNC ARGS...: call a realm function, one -args flag per argument.
@@ -106,17 +137,18 @@ block_time() {
   local url=$REMOTE
   case $url in http*) ;; *) url="http://$url" ;; esac
   local t
-  t=$(curl -fsS "$url/status" | grep -oE '"latest_block_time": *"[^"]+"' | cut -d'"' -f4)
+  t=$(curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url/status" | grep -oE '"latest_block_time": *"[^"]+"' | cut -d'"' -f4)
   date -d "$t" +%s
 }
 
 # wait_until UNIX: wait until the chain's block time passes UNIX.
 wait_until() {
   log "waiting for block time $1"
-  while [ "$(block_time)" -lt "$1" ]; do sleep 3; done
+  # A few seconds past the target, so the next block is surely inside the window.
+  while [ "$(block_time)" -lt "$(($1 + 3))" ]; do sleep 3; done
 }
 
 # render PATH: print the Render output for a realm path.
 render() {
-  gnokey query vm/qrender -data "$REALM:$1" -remote "$REMOTE"
+  query vm/qrender -data "$REALM:$1"
 }

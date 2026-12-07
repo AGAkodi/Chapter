@@ -45,8 +45,21 @@ run_election() {
   wait_until "$ns"
   log "FreezeRoll"
   call "$OFFICER" FreezeRoll "$ORG" "$ID" >/dev/null
+  continue_election
+}
+
+# continue_election: everything after the roll is frozen. Reads ID, vs, ve, re
+# and the voter keys; set them by hand (RESUME=1) to finish an interrupted run.
+continue_election() {
+  local ncand=${CANDIDATES:-3} voters=($VOTERS) v a
+  local cands=("${voters[@]:0:$ncand}")
+  if [ -n "${RESUME:-}" ]; then
+    vs=$VS; ve=$VE; re=$RE
+    declare -A ADDR SALT CHOICE
+    for v in "$OFFICER" "${voters[@]}"; do ADDR[$v]=$(key_addr "$v"); done
+  fi
   local hash
-  hash=$(gnokey query vm/qeval -data "$REALM.RollHash(\"$ORG\",\"$ID\")" -remote "$REMOTE" | grep -oE '[0-9a-f]{64}' | head -1)
+  hash=$(query vm/qeval -data "$REALM.RollHash(\"$ORG\",\"$ID\")" | grep -oE "[0-9a-f]{64}" | sed -n 1p)
   [ -n "$hash" ] || die "could not read the roll hash"
   log "roll hash $hash"
 
@@ -101,7 +114,7 @@ run_election() {
   cat "$OUT/certify.txt" >&2
 
   local holder
-  holder=$(gnokey query vm/qeval -data "$REALM.OfficeHolder(\"$ORG\",\"$OFFICE\")" -remote "$REMOTE")
+  holder=$(query vm/qeval -data "$REALM.OfficeHolder(\"$ORG\",\"$OFFICE\")")
   printf '%s\n' "$holder" | grep -qF "${ADDR[${cands[0]}]}" || { printf '%s\n' "$holder" >&2; die "office holder is not the expected winner"; }
   log "office holder is ${cands[0]} (${ADDR[${cands[0]}]}), as expected"
 }

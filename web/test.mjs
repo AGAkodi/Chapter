@@ -59,5 +59,30 @@ ok(C.findAddresses(pasted).length === 2, 'find addresses in pasted table');
 const cmd = C.txCommand('Commit', ['namteco', '1', vector.commitments[0].commitment]);
 ok(cmd.includes('-func Commit') && cmd.includes('-args namteco') && cmd.includes(vector.commitments[0].commitment), 'commit command');
 
+// Adena request: one /vm.m_call with the fields of gno-js-client's MsgCall,
+// no gas fields (TransactionParams in onbloc/adena-wallet has none).
+globalThis.Chapter = C;
+const W = require(join(here, 'wallet.js'));
+const voter = 'g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5';
+const req = W.buildCallRequest(voter, 'Commit', ['namteco', 1, vector.commitments[0].commitment]);
+const msg = req.messages[0];
+ok(req.messages.length === 1 && msg.type === '/vm.m_call', 'adena message type');
+ok(JSON.stringify(Object.keys(msg.value)) === JSON.stringify(['caller', 'send', 'max_deposit', 'pkg_path', 'func', 'args']), 'adena MsgCall fields');
+ok(msg.value.caller === voter && msg.value.pkg_path === C.CONFIG.realmPath && msg.value.func === 'Commit', 'adena caller, path, func');
+ok(msg.value.args.every((a) => typeof a === 'string') && msg.value.args[1] === '1', 'adena args are strings');
+ok(msg.value.send === '' && msg.value.max_deposit === '', 'adena sends no coins');
+ok(req.networkInfo.chainId === C.CONFIG.chainId && req.networkInfo.rpcUrl === C.CONFIG.remote, 'adena network info');
+ok(!('gasFee' in req) && !('gasWanted' in req), 'adena request has no gas fields');
+
+// Adena responses in plain words.
+const success = W.describeResult({ status: 'success', type: 'TRANSACTION_SUCCESS', data: { hash: 'abc=', height: '12' } });
+ok(success.ok && success.text.includes('abc=') && success.text.includes('12'), 'adena success');
+ok(!W.describeResult({ status: 'failure', type: 'TRANSACTION_REJECTED' }).ok, 'adena rejected');
+const refused = W.describeResult({ status: 'failure', type: 'TRANSACTION_FAILED', message: 'failed', data: { log: '--= Error =--\nData: voting is not open\n0 errors.go:103 - VM panic: voting is not open\n' } });
+ok(!refused.ok && refused.text === 'The realm refused it: voting is not open.', `adena realm panic: ${refused.text}`);
+ok(W.describeResult({ type: 'WALLET_LOCKED' }).text.includes('locked'), 'adena locked');
+ok(W.describeResult({ type: 'SOMETHING_NEW', message: 'odd' }).text.includes('odd'), 'adena unknown type');
+ok(W.shortAddress(voter) === 'g1jg8mtu...fvsqf5', 'short address');
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -14,6 +14,14 @@
     <h1>Ballot helper</h1>
   </header>
 
+  <section class="wallet" id="wallet" aria-label="Wallet">
+    <div class="wallet-text">
+      <strong id="wallet-title">Adena wallet (optional)</strong>
+      <span class="hint" id="wallet-status">Connect to fill in your address and send your vote from the wallet. You can also copy a gnokey command instead.</span>
+    </div>
+    <button type="button" id="wallet-connect">Connect Adena</button>
+  </section>
+
   <ol class="steps" aria-label="Steps">
     <li id="step-seal" class="on">1 Seal</li>
     <li id="step-wait">2 Wait</li>
@@ -62,15 +70,20 @@
       <h2>Your sealed vote</h2>
       <p class="hash" id="hash"></p>
     </div>
+    <div id="send-box" hidden>
+      <button type="button" class="primary" id="send">Seal with Adena</button>
+      <p id="send-result" class="note" role="status" hidden></p>
+    </div>
     <h2 id="cmd-title">Command to seal (commit)</h2>
     <pre class="cmd" id="cmd"></pre>
     <button type="button" id="copy">Copy command</button>
     <p class="hint" id="next"></p>
   </section>
 
-  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. <a href="index.html">About Chapter</a></footer>
+  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. If you use Adena, the wallet sends the transaction. <a href="index.html">About Chapter</a></footer>
 </main>
 <script src="chapter.js"></script>
+<script src="wallet.js"></script>
 <script src="helper.js"></script>
 </body>
 </html>

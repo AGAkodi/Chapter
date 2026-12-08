@@ -63,7 +63,7 @@ In scope (MVP):
 Stretch, only after the MVP passes all tests:
 - A consumer realm (a small dues treasury) that releases funds only to the current certified office holder. This is the creativity lever.
 - Runoff creation helper for tied results.
-- Adena wallet integration in the helper page [TV].
+- Adena wallet integration in the helper page [V: docs.adena.app, built 8 Dec].
 
 Out of scope:
 - Treasuries inside Chapter, delegation, weighted votes, ranked choice, multi-seat races, secret ballots, identity verification, off-chain notifications, and anything touching real money.
@@ -352,7 +352,7 @@ Open items, each assigned to a phase in todo.md (status 7 Dec 2026, details in d
 9. `chain.Emit` import path and signature. [V] `chain.Emit(typ string, attrs ...string)`.
 10. Reading getters from outside. [V] `vm/qeval` evaluates a getter expression read-only; other realms can import the getters.
 11. Gnoscan network selection for Onyx. [TV] check on deploy day.
-12. Adena wallet capabilities (stretch). [TV] not started.
+12. Adena wallet capabilities (stretch). [V] connect, network add and switch, and `DoContract` with `/vm.m_call`; built into the helper. See docs/verification-log.md.
 
 Design changes from the spikes: the reveal window must be longer than zero; `cur.IsCurrent()` is kept although the interrealm v2 page says it is always true for your own `cur` (see section 10).
 

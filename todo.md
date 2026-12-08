@@ -127,7 +127,7 @@ Deliverables:
 - [x] Implement the helper page in `web/` as plain HTML, CSS, and JavaScript with no build step. Use `crypto.subtle.digest('SHA-256', ...)` and `crypto.getRandomValues`. The salt never leaves the browser. No analytics, no network calls.
 - [x] Browser tests (Node script or a test page) that load `docs/test-vector.json` and assert the helper's hashes match the Gno tests byte for byte.
 - [ ] Host the `web/` folder (GitHub Pages). Put the link in the README.
-- [ ] (STRETCH) Adena wallet integration so students can sign without `gnokey`. First read the Adena docs and log what it supports. Skip if it needs more than half a day.
+- [x] (STRETCH) Adena wallet integration so students can sign without `gnokey`. First read the Adena docs and log what it supports. Skip if it needs more than half a day.
 
 Exit check: a first-time user can produce a valid sealed hash and the right command on a phone in under two minutes. The browser hash equals the Gno hash for the whole test vector.
 

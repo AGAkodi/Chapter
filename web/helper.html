@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chrome-extension: moz-extension:; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Chapter ballot helper</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <main class="wrap">
@@ -16,8 +16,8 @@
 
   <section class="wallet" id="wallet" aria-label="Wallet">
     <div class="wallet-text">
-      <strong id="wallet-title">Adena wallet (optional)</strong>
-      <span class="hint" id="wallet-status">Connect to fill in your address and send your vote from the wallet. You can also copy a gnokey command instead.</span>
+      <strong id="wallet-title">Connect your wallet to vote</strong>
+      <span class="hint" id="wallet-status">Checking for the Adena wallet...</span>
     </div>
     <button type="button" id="wallet-connect">Connect Adena</button>
   </section>
@@ -38,7 +38,7 @@
   <form id="form" novalidate>
     <div class="field"><label for="org">Organisation</label><input id="org" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example namteco"></div>
     <div class="field"><label for="eid">Election number</label><input id="eid" inputmode="numeric" autocomplete="off" placeholder="for example 1"></div>
-    <div class="field"><label for="me">Your address</label><input id="me" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="g1..."><span class="hint">The address of the key you will sign with. It must be on the roll.</span></div>
+    <div class="field"><label for="me">Your address</label><input id="me" class="mono" readonly autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Connect Adena to fill this in"><span class="hint">Filled in from your connected wallet. It must be on the roll.</span></div>
     <div class="field">
       <label for="cand">Candidate</label>
       <select id="cand-pick" hidden aria-label="Pick a candidate from your pasted list"></select>
@@ -62,7 +62,8 @@
       <span>If you lose your salt, your vote cannot be opened and will not count. The salt never leaves this page.</span>
     </div>
     <p id="error" class="note error" role="alert" hidden></p>
-    <button type="submit" class="primary" id="main">Seal my vote</button>
+    <button type="submit" class="primary" id="main" disabled>Seal my vote</button>
+    <p class="hint" id="main-hint">Connect Adena first. Your vote is signed by your wallet, which proves it comes from you.</p>
   </form>
 
   <section class="out" id="out" hidden aria-live="polite">
@@ -74,16 +75,19 @@
       <button type="button" class="primary" id="send">Seal with Adena</button>
       <p id="send-result" class="note" role="status" hidden></p>
     </div>
-    <h2 id="cmd-title">Command to seal (commit)</h2>
-    <pre class="cmd" id="cmd"></pre>
-    <button type="button" id="copy">Copy command</button>
+    <details id="gnokey-box">
+      <summary id="cmd-title">Use gnokey instead</summary>
+      <span class="hint">For people who keep the same key in gnokey. Sign with the connected address.</span>
+      <pre class="cmd" id="cmd"></pre>
+      <button type="button" id="copy">Copy command</button>
+    </details>
     <p class="hint" id="next"></p>
   </section>
 
-  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. If you use Adena, the wallet sends the transaction. <a href="index.html">About Chapter</a></footer>
+  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. Adena signs and sends the transaction. <a href="index.html">About Chapter</a></footer>
 </main>
-<script src="chapter.js"></script>
-<script src="wallet.js"></script>
-<script src="helper.js"></script>
+<script src="chapter.js?v=3"></script>
+<script src="wallet.js?v=3"></script>
+<script src="helper.js?v=3"></script>
 </body>
 </html>

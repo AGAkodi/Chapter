@@ -63,7 +63,7 @@ In scope (MVP):
 Stretch, only after the MVP passes all tests:
 - A consumer realm (a small dues treasury) that releases funds only to the current certified office holder. This is the creativity lever.
 - Runoff creation helper for tied results.
-- Adena wallet integration in the helper page [V: docs.adena.app, built 8 Dec].
+- Adena wallet integration in the helper page [V: docs.adena.app, built 8 Dec]. A connected wallet is required to vote in the helper (decided 8 Dec); the gnokey command stays as an alternative for keys kept in gnokey.
 
 Out of scope:
 - Treasuries inside Chapter, delegation, weighted votes, ranked choice, multi-seat races, secret ballots, identity verification, off-chain notifications, and anything touching real money.

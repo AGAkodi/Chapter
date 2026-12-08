@@ -76,3 +76,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 .wallet button { flex: none; }
 #send-box { display: flex; flex-direction: column; gap: 10px; }
 .ok { background: var(--ok-bg); color: var(--ok-fg); word-break: break-all; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+input[readonly] { background: #F1EFE8; }
+#gnokey-box { display: flex; flex-direction: column; gap: 10px; }
+#gnokey-box[open] > :not(summary) { margin-top: 10px; }
+#gnokey-box pre, #gnokey-box button { width: 100%; }
+#main-hint { margin: 0; }

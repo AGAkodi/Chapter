@@ -91,6 +91,19 @@
     return !!adena();
   }
 
+  // Adena adds window.adena from a content script after the page loads, so
+  // wait a little before deciding it is missing.
+  function waitForAdena(ms) {
+    return new Promise(function (resolve) {
+      var waited = 0;
+      (function poll() {
+        if (adena() || waited >= ms) { resolve(!!adena()); return; }
+        waited += 100;
+        setTimeout(poll, 100);
+      })();
+    });
+  }
+
   function fail(type, message) {
     var e = new Error(message);
     e.type = type;
@@ -162,7 +175,7 @@
 
   var api = {
     INSTALL_URL: INSTALL_URL, buildCallRequest: buildCallRequest, describeResult: describeResult,
-    shortAddress: shortAddress, isInstalled: isInstalled, connect: connect, send: send, onChange: onChange,
+    shortAddress: shortAddress, isInstalled: isInstalled, waitForAdena: waitForAdena, connect: connect, send: send, onChange: onChange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ChapterWallet = api;

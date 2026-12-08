@@ -33,48 +33,84 @@
     showError('');
   }
 
-  // ---- Adena wallet (optional) ----
+  // ---- Adena wallet (required to vote) ----
 
   function setWalletBar(state, text) {
-    var bar = $('wallet');
     var btn = $('wallet-connect');
-    bar.className = state === 'connected' ? 'wallet connected' : 'wallet';
-    $('wallet-status').textContent = text;
-    btn.disabled = state === 'busy';
-    if (state === 'missing') btn.textContent = 'Get Adena';
-    else if (state === 'busy') btn.textContent = 'Connecting...';
-    else if (state === 'connected') btn.textContent = 'Reconnect';
-    else btn.textContent = 'Connect Adena';
-    $('wallet-title').textContent = state === 'connected' ? 'Adena connected' : 'Adena wallet (optional)';
+    $('wallet').className = state === 'connected' ? 'wallet connected' : 'wallet';
+    var status = $('wallet-status');
+    status.textContent = text;
+    if (state === 'missing') {
+      status.appendChild(document.createTextNode(' '));
+      var link = document.createElement('a');
+      link.href = W.INSTALL_URL;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Get Adena at adena.app';
+      status.appendChild(link);
+    }
+    btn.disabled = state === 'busy' || state === 'checking';
+    btn.textContent = { missing: 'Check again', busy: 'Connecting...', checking: 'Checking...', connected: 'Reconnect' }[state] || 'Connect Adena';
+    $('wallet-title').textContent = state === 'connected' ? 'Wallet connected' : 'Connect your wallet to vote';
+    var on = state === 'connected';
+    $('main').disabled = !on;
+    $('main-hint').hidden = on;
   }
 
   function showWalletState() {
     if (wallet) {
-      setWalletBar('connected', W.shortAddress(wallet.address) + ' on ' + C.CONFIG.chainId + '. Your address is filled in from the wallet.');
+      setWalletBar('connected', W.shortAddress(wallet.address) + ' on ' + C.CONFIG.chainId + '. Your vote will be signed by this wallet.');
     } else if (W.isInstalled()) {
-      setWalletBar('idle', 'Connect to fill in your address and send your vote from the wallet. You can also copy a gnokey command instead.');
+      setWalletBar('idle', 'Connect Adena to vote. Your wallet signs your vote, which proves it comes from you.');
     } else {
-      setWalletBar('missing', 'Adena is not installed in this browser. You can still copy the gnokey command, or install Adena and reload this page.');
+      setWalletBar('missing', 'Adena was not found in this browser. Install it, or open this page in the browser where Adena is installed (Chrome, Brave or Edge), unlock it and press Check again. The browser inside the Claude app cannot run extensions.');
     }
   }
 
   function connectWallet() {
-    if (!W.isInstalled()) {
-      window.open(W.INSTALL_URL, '_blank', 'noopener');
-      return;
-    }
-    setWalletBar('busy', 'Approve the connection in the Adena window.');
-    W.connect().then(function (acc) {
-      wallet = acc;
-      $('me').value = acc.address;
-      showWalletState();
-      refreshSendBox();
-    }, function (err) {
-      wallet = null;
-      showWalletState();
-      $('wallet-status').textContent = (err && err.message) || 'Could not connect to Adena.';
-      refreshSendBox();
+    setWalletBar('checking', 'Looking for Adena...');
+    W.waitForAdena(1500).then(function (found) {
+      if (!found) { showWalletState(); return; }
+      setWalletBar('busy', 'Approve the connection in the Adena window. If no window opens, click the Adena icon in your browser toolbar.');
+      return W.connect().then(function (acc) {
+        listenOnce();
+        wallet = acc;
+        $('me').value = acc.address;
+        showWalletState();
+        refreshSendBox();
+      }, function (err) {
+        wallet = null;
+        $('me').value = '';
+        showWalletState();
+        $('wallet-status').textContent = (err && err.message) || 'Could not connect to Adena.';
+        refreshSendBox();
+      });
     });
+  }
+
+  // Account and network events; registered after Adena is present.
+  var listening = false;
+  function listenOnce() {
+    if (listening) return;
+    listening = true;
+    W.onChange(function (change) {
+      if (!wallet) return;
+      if (change.address && change.address !== wallet.address) {
+        forgetWallet('You switched accounts in Adena. Press Connect Adena to use the new account.');
+      }
+      if (change.chainId && change.chainId !== C.CONFIG.chainId) {
+        forgetWallet('Adena switched to ' + change.chainId + '. Chapter runs on ' + C.CONFIG.chainId + '. Press Connect Adena to switch back.');
+      }
+    });
+  }
+
+  function forgetWallet(text) {
+    wallet = null;
+    pending = null;
+    $('me').value = '';
+    $('out').hidden = true;
+    showWalletState();
+    if (text) $('wallet-status').textContent = text;
   }
 
   function refreshSendBox() {
@@ -82,8 +118,6 @@
     $('send-box').hidden = !show;
     $('send').disabled = false;
     $('send').textContent = mode === 'seal' ? 'Seal with Adena' : 'Open with Adena';
-    var what = mode === 'seal' ? 'seal (commit)' : 'open (reveal)';
-    $('cmd-title').textContent = show ? 'Or run the command to ' + what + ' with gnokey' : 'Command to ' + what;
     if (!show) $('send-result').hidden = true;
   }
 
@@ -210,13 +244,13 @@
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!wallet) { showError('Connect Adena first.'); return; }
     var v = values();
     if (!check(v)) return;
     C.commitment(v.org, v.eid, v.me, v.cand, v.salt).then(function (h) {
       var sealing = mode === 'seal';
       $('hash-box').hidden = !sealing;
       $('hash').textContent = h;
-      $('cmd-title').textContent = sealing ? 'Command to seal (commit)' : 'Command to open (reveal)';
       $('cmd').textContent = sealing
         ? C.txCommand('Commit', [v.org, v.eid, h])
         : C.txCommand('Reveal', [v.org, v.eid, v.cand, v.salt]);
@@ -245,25 +279,6 @@
   });
 
   setMode('seal');
-  showWalletState();
-  // Adena may inject window.adena after this script runs.
-  window.addEventListener('load', function () {
-    showWalletState();
-    W.onChange(function (change) {
-      if (!wallet) return;
-      if (change.address) {
-        wallet.address = change.address;
-        $('me').value = change.address;
-        $('out').hidden = true;
-        pending = null;
-        showWalletState();
-      }
-      if (change.chainId && change.chainId !== C.CONFIG.chainId) {
-        wallet = null;
-        pending = null;
-        $('out').hidden = true;
-        setWalletBar('idle', 'Adena switched to ' + change.chainId + '. Chapter runs on ' + C.CONFIG.chainId + '. Press Connect Adena to switch back.');
-      }
-    });
-  });
+  setWalletBar('checking', 'Looking for the Adena wallet...');
+  W.waitForAdena(1500).then(showWalletState);
 })();

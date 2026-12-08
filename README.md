@@ -61,8 +61,8 @@ The examples use gnokey. Replace `<rpc>` with `https://rpc.onyx.testnets.gno.lan
    The arguments after the office are nomination start, nomination end, voting start, voting end, reveal end and the quorum (opened votes needed). The call returns the election number.
 2. Officer adds the roll, up to 100 addresses per call, comma separated: `-func AddVoters -args namteco -args 1 -args g1...,g1...,g1...`
 3. Candidates stand during nomination: `-func Nominate -args namteco -args 1 -args "My statement"`, then check the roll hash on the election page and attest: `-func AttestRoll -args namteco -args 1 -args <roll hash>`.
-4. Voters open the [ballot helper](web/helper.html), choose a candidate, keep the salt (the helper offers a download), and send the sealed vote. With the [Adena](https://adena.app/) wallet installed, press Connect Adena and then Seal with Adena; Adena shows the fee and asks you to approve. Without Adena, copy the `Commit` command the helper prints and run it with gnokey.
-5. After voting closes, voters use the helper's "Open my vote" tab and press Open with Adena, or run the `Reveal` command.
+4. Voters open the [ballot helper](web/helper.html) in a browser with the [Adena](https://adena.app/) wallet and press Connect Adena. Voting needs a connected wallet: the address comes from the wallet and the wallet signs the vote, which proves it comes from the voter. Choose a candidate, keep the salt (the helper offers a download), and press Seal with Adena. Adena shows the fee and asks you to approve. People who keep the same key in gnokey can open "Use gnokey instead" and run the printed `Commit` command.
+5. After voting closes, voters use the helper's "Open my vote" tab and press Open with Adena (or run the `Reveal` command with gnokey).
 6. After the reveal deadline anyone runs `-func Certify -args namteco -args 1`.
 
 Read state without a transaction:
@@ -89,7 +89,7 @@ p/electionlogic  (pure package: timetable, phases, seal hash, roll hash, outcome
 - `p/electionlogic` holds the rules that need no state. Every function takes `now` as an argument, so boundaries are tested to the second.
 - `r/chapter` keeps all state in unexported `avl.Tree` values, one `ballot` record per voter. Every state-changing function takes `cur realm`, authorises with `cur.Previous().Address()`, panics on any rule violation (a panic reverts the whole transaction), and emits an event. Ballot actions also require `cur.Previous().IsUser()`, so another realm cannot vote on a user's behalf.
 - Tallies are counted on each reveal, so `Certify` costs the same for 10 voters or 1,000.
-- `web/` is plain HTML, CSS and JavaScript. `web/wallet.js` talks to the Adena extension (`window.adena`) when it is installed; Adena signs and broadcasts, the page itself makes no network calls. It hashes with `crypto.subtle` and makes salts with `crypto.getRandomValues`. `node web/test.mjs` checks it against the same test vector as the Gno tests.
+- `web/` is plain HTML, CSS and JavaScript. `web/wallet.js` talks to the Adena extension (`window.adena`), which voters must connect before they can vote; Adena signs and broadcasts, the page itself makes no network calls. It hashes with `crypto.subtle` and makes salts with `crypto.getRandomValues`. `node web/test.mjs` checks it against the same test vector as the Gno tests.
 
 ## Rules and the tests that prove them
 

@@ -181,7 +181,7 @@ Every finding about Gno behaviour is in [docs/verification-log.md](docs/verifica
 - Gno.land docs and the gnolang/gno repository (v1.8.1).
 - Packages from `gno.land/p/nt`: `avl/v0`, `seqid/v0`, `ufmt/v0`, `markdown/sanitize/v0`, and in tests `uassert/v0`, `testutils/v0`.
 - Design made with Claude Design. Code written with an AI coding agent under the author's direction.
-- Landing page photo: Jakub Żerdzicki on [Unsplash](https://unsplash.com/photos/a-hand-holding-an-iphone-with-a-blank-screen-aE_MMfeRKvs), free to use under the Unsplash License. The phone screen is drawn in HTML from the certified demo result.
+- Landing page photo: Element5 Digital on [Unsplash](https://unsplash.com/photos/a-person-is-casting-a-vote-into-a-box-T9CXBZLUvic), free to use under the Unsplash License. The seal and label on the box are drawn in HTML from the certified demo result.
 - Landing page layout refined with the unslop skill by Damir Sokolovsky (CC BY 4.0).
 
 ## Licence

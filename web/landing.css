@@ -3,7 +3,7 @@
    the page makes no network calls. Spacing on a 4px grid. */
 :root {
   --bg: #fafafa;
-  --photo: #f2f2f2;          /* background of the phone photo */
+  --photo: #ffffff;          /* background of the ballot box photo */
   --surface: #ffffff;
   --raised: #efefef;
   --ink: #161616;            /* primary text and the dark capsules */
@@ -79,9 +79,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 
 /* Statement and phone, like the inspiration's second band */
 .statement {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px; align-items: center;
   padding: 64px 0 80px;
-  /* full-width band in the photo's own grey, so the photo has no edge */
+  /* full-width band in the photo's own white, so the photo has no edge */
   background: var(--photo); box-shadow: 0 0 0 100vmax var(--photo); clip-path: inset(0 -100vmax);
 }
 .statement h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; font-weight: 500; letter-spacing: -0.025em; }
@@ -95,48 +95,32 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 .frame { position: relative; }
 .shot img {
   display: block; width: 100%; height: auto;
-  /* soften the cropped wrist on the left edge */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%);
-  mask-image: linear-gradient(to right, transparent, #000 14%);
+  /* soften the cropped arm on the left edge */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%);
+  mask-image: linear-gradient(to right, transparent, #000 10%);
 }
-.shot figcaption { margin-top: 4px; font-size: 12px; color: var(--text-3); text-align: right; }
+.shot figcaption { margin-top: 8px; font-size: 12px; color: var(--text-3); text-align: right; }
 
-/* The phone's screen, measured from the photo: centre (746, 515) of 1600 x 1349,
-   416 x 862 px, turned 30.7 degrees. */
-.screen {
-  position: absolute; left: 33.6%; top: 6.25%; width: 26%; height: 63.9%;
-  transform: rotate(30.7deg); border-radius: 2.6cqw; overflow: hidden;
-  background: var(--surface);
+/* The label on the box front, measured from the photo: the front runs from
+   14.4% to 85.3% across and from 61% to the bottom of 1600 x 1067. */
+.box-label {
+  position: absolute; left: 14.4%; width: 70.9%; top: 64%; bottom: 0;
+  display: flex; align-items: center; justify-content: center; gap: 3cqw;
+  color: #f2f2f2;
 }
-.screen-in {
-  height: 100%; padding: 5cqw 2.2cqw 2.4cqw; display: flex; flex-direction: column; gap: 0.9cqw;
-  font-size: 1.55cqw; line-height: 1.35; color: var(--ink);
-}
-.s-meta { color: var(--text-3); font-size: 1.35cqw; }
-.s-phase { display: inline-flex; align-items: center; gap: 0.6cqw; font-weight: 500; }
-.s-dot { width: 1cqw; height: 1cqw; border-radius: 50%; background: var(--seal); }
-.s-label { margin-top: 2.4cqw; color: var(--text-2); }
-.s-figure { font-size: 6.4cqw; line-height: 1; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.s-figure small { font-size: 2.2cqw; letter-spacing: 0; color: var(--text-3); font-weight: 400; }
-.s-addr { font-family: var(--mono); font-size: 1.4cqw; color: var(--text-2); }
-.s-bars { list-style: none; margin: 2.4cqw 0 0; padding: 0; display: flex; flex-direction: column; gap: 1cqw; }
-.s-bars li { display: grid; grid-template-columns: 7.4cqw 1fr 1.6cqw; align-items: center; gap: 0.8cqw; font-size: 1.3cqw; }
-.s-bars span { color: var(--text-2); font-family: var(--mono); }
-.s-bars i { height: 0.8cqw; border-radius: 0.4cqw; background: #d4d4d4; width: 25%; }
-.s-bars li:first-child i { background: var(--ink); width: 100%; }
-.s-bars b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-.s-row { margin-top: auto; color: var(--text-3); font-size: 1.3cqw; }
-.s-hash { font-family: var(--mono); font-size: 1.3cqw; align-self: flex-start; padding: 0.5cqw 1cqw; border-radius: 1cqw; background: var(--raised); }
+.box-seal { width: 13cqw; height: 13cqw; flex: none; transform: rotate(-10deg); filter: drop-shadow(0 0.6cqw 1cqw rgba(0, 0, 0, 0.6)); }
+.box-text { display: flex; flex-direction: column; gap: 0.6cqw; min-width: 0; }
+.b-meta { font-size: 1.7cqw; color: #a3a3a3; }
+.b-figure { font-size: 4.2cqw; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.b-row { font-size: 1.9cqw; color: #d4d4d4; }
+.b-hash { margin-top: 0.6cqw; align-self: flex-start; font: 1.6cqw/1.4 var(--mono); color: #a3a3a3; padding: 0.3cqw 1cqw; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 0.8cqw; }
 
-/* On a small phone photo only the big figure stays: no text under 11px. */
+/* On a small photo keep the seal and the main figure, with no text under 11px */
 @container (max-width: 560px) {
-  .detail, .s-meta { display: none; }
-  .screen-in { padding-top: 8cqw; gap: 1.6cqw; font-size: max(11px, 3cqw); }
-  .s-phase, .s-label, .s-addr { font-size: max(11px, 3cqw); }
-  .s-addr { display: none; }
-  .s-dot { width: 2cqw; height: 2cqw; }
-  .s-figure { font-size: 10cqw; }
-  .s-figure small { font-size: max(11px, 3.4cqw); }
+  .detail, .b-meta { display: none; }
+  .box-seal { width: 16cqw; height: 16cqw; }
+  .b-figure { font-size: max(15px, 5cqw); }
+  .b-row { font-size: max(11px, 2.6cqw); }
 }
 
 /* Steps as a ruled list, not three equal cards */

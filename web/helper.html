@@ -5,27 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chrome-extension: moz-extension:; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Chapter ballot helper</title>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
+<header class="bar">
+  <a class="logo" href="index.html">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#161616"/><path d="M2.5 7 12 13.5 21.5 7" stroke="#fafafa" stroke-width="1.6" fill="none"/><circle cx="12" cy="14.5" r="3.4" fill="#B4530A"/></svg>
+    <span>Chapter</span>
+  </a>
+  <a class="bar-link" href="index.html#vote">How voting works</a>
+</header>
 <main class="wrap">
-  <header class="brand">
-    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="6" fill="#1B2A4A"/><path d="M6 18 L32 36 L58 18" stroke="#F7F6F2" stroke-width="3" fill="none"/><circle cx="32" cy="38" r="9" fill="#B4530A"/></svg>
+  <div class="brand">
     <h1>Ballot helper</h1>
-  </header>
+    <p>Seal your vote now, open it in the reveal window. Your salt stays on this device.</p>
+  </div>
 
   <section class="wallet" id="wallet" aria-label="Wallet">
     <div class="wallet-text">
       <strong id="wallet-title">Connect your wallet to vote</strong>
-      <span class="hint" id="wallet-status">Checking for the Adena wallet...</span>
+      <span class="hint" id="wallet-status">Checking for the Adena wallet</span>
     </div>
     <button type="button" id="wallet-connect">Connect Adena</button>
   </section>
 
   <ol class="steps" aria-label="Steps">
-    <li id="step-seal" class="on">1 Seal</li>
-    <li id="step-wait">2 Wait</li>
-    <li id="step-open">3 Open</li>
+    <li id="step-seal" class="on">1 · Seal</li>
+    <li id="step-wait">2 · Wait</li>
+    <li id="step-open">3 · Open</li>
   </ol>
 
   <div class="tabs" role="group" aria-label="What do you want to do">
@@ -58,7 +65,7 @@
       </div>
     </div>
     <div class="note warn" role="note">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="#B4530A" stroke-width="2" stroke-linejoin="round"/><path d="M12 10 v4 M12 17 v.5" stroke="#B4530A" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10 v4 M12 17 v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span>If you lose your salt, your vote cannot be opened and will not count. The salt never leaves this page.</span>
     </div>
     <p id="error" class="note error" role="alert" hidden></p>
@@ -86,8 +93,8 @@
 
   <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. Adena signs and sends the transaction. <a href="index.html">About Chapter</a></footer>
 </main>
-<script src="chapter.js?v=3"></script>
-<script src="wallet.js?v=3"></script>
-<script src="helper.js?v=3"></script>
+<script src="chapter.js?v=4"></script>
+<script src="wallet.js?v=4"></script>
+<script src="helper.js?v=4"></script>
 </body>
 </html>

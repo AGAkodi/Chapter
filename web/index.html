@@ -4,52 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Chapter: elections where the rules run themselves</title>
-<link rel="stylesheet" href="styles.css?v=3">
-<link rel="stylesheet" href="landing.css?v=3">
+<title>Chapter: sealed votes and a public count for small elections</title>
+<link rel="stylesheet" href="landing.css?v=8">
 </head>
 <body>
-<main class="wrap wide landing">
-  <nav class="top">
-    <div class="brand">
-      <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="6" fill="#1B2A4A"/><path d="M6 18 L32 36 L58 18" stroke="#F7F6F2" stroke-width="3" fill="none"/><circle cx="32" cy="38" r="9" fill="#B4530A"/></svg>
-      <span class="name">Chapter</span>
-    </div>
-    <div class="links"><a href="#how">How it works</a><a href="#limits">Limits</a><a href="https://github.com/AGAkodi/Chapter">Code</a></div>
+<header class="nav">
+  <a class="logo" href="#top">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#161616"/><path d="M2.5 7 12 13.5 21.5 7" stroke="#fafafa" stroke-width="1.6" fill="none"/><circle cx="12" cy="14.5" r="3.4" fill="#B4530A"/></svg>
+    <span>Chapter</span>
+  </a>
+  <nav class="links" aria-label="Sections">
+    <a href="#election">Demo election</a>
+    <a href="#vote">How to vote</a>
+    <a href="#limits">Limits</a>
   </nav>
+  <a class="nav-code" href="https://github.com/AGAkodi/Chapter">Code</a>
+</header>
 
-  <header class="hero">
-    <h1>Elections where the rules run themselves</h1>
-    <p>Chapter is a Gno.land realm for student unions, departments and clubs. The timetable is fixed, the voter roll is frozen and public, votes are sealed then opened, and anyone can certify the count.</p>
-    <div class="cta">
-      <a class="button primary" href="helper.html">Open the ballot helper</a>
-      <a class="button" href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter">See the demo election</a>
-    </div>
-  </header>
+<main id="top">
+  <section class="hero">
+    <h1 class="display" aria-label="Seal your vote, then open it in public">
+      <span class="row r1" aria-hidden="true">Seal
+        <span class="capsule"><svg class="seal" viewBox="0 0 40 40"><path d="M20 2.5l3.2 2.6 4-.9 2 3.6 4 1.1.3 4.1 3.2 2.6-1.6 3.8 1.6 3.8-3.2 2.6-.3 4.1-4 1.1-2 3.6-4-.9-3.2 2.6-3.2-2.6-4 .9-2-3.6-4-1.1-.3-4.1-3.2-2.6 1.6-3.8-1.6-3.8 3.2-2.6.3-4.1 4-1.1 2-3.6 4 .9z" fill="#B4530A"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#8a3d05" stroke-width="1.4"/><path d="M15.2 20.3l3.2 3.1 6.4-6.6" stroke="#fff4ea" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </span>
+      <span class="row r2" aria-hidden="true">your vote,</span>
+      <span class="row r3" aria-hidden="true">
+        <span class="capsule hash"><span class="dot"></span>218f6f…d295</span>
+        open it.
+      </span>
+    </h1>
 
-  <section id="how">
-    <h2>How to vote in 3 steps</h2>
-    <div class="cards">
-      <div class="card"><span class="kicker">1 · Seal</span><strong>Seal your vote</strong><span>The helper hides your choice with a salt only you keep. You send the sealed hash.</span></div>
-      <div class="card"><span class="kicker">2 · Wait</span><strong>Wait for the reveal window</strong><span>Nobody can read sealed votes. You may change yours until voting closes.</span></div>
-      <div class="card"><span class="kicker">3 · Open</span><strong>Open your vote</strong><span>Send your choice and salt. The realm checks them against the seal and counts the vote.</span></div>
+    <div class="hero-foot">
+      <p>Chapter runs elections for student unions, departments and clubs on Gno.land. The timetable is fixed, the voter roll is frozen and public, and anyone can certify the count.</p>
+      <div class="actions">
+        <a class="btn" href="helper.html">Open the ballot helper</a>
+        <a class="quiet" href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter:org/chapter-demo/e/1">See the demo election</a>
+      </div>
     </div>
   </section>
 
-  <section class="live">
-    <div>
-      <h2>Live on the Onyx testnet</h2>
-      <p>A complete demo election with 12 demo wallets, three candidates and a certified result. Demo wallets are not real voters.</p>
+  <section class="statement" id="election">
+    <div class="statement-text">
+      <h2>One page shows the whole election.<span> Timetable, roll hash, candidates and a count that anyone can check.</span></h2>
+      <div class="caption">
+        <strong>The demo election on the Onyx testnet</strong>
+        <span>12 demo wallets, 3 candidates, every vote sealed and opened, certified on 7 Dec 2026. Demo wallets are not real voters.</span>
+        <a href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter:org/chapter-demo/e/1">Open it in gnoweb</a>
+      </div>
     </div>
-    <dl>
-      <dt>Realm</dt><dd class="mono">gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter</dd>
-      <dt>Logic</dt><dd class="mono">gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic</dd>
-      <dt>Repo</dt><dd><a href="https://github.com/AGAkodi/Chapter">github.com/AGAkodi/Chapter</a></dd>
-      <dt>Video</dt><dd>Not published yet</dd>
-    </dl>
+
+    <figure class="shot">
+      <div class="frame">
+      <img src="img/hand-phone.jpg" width="1600" height="1349" alt="A hand holding a phone that shows the certified Chapter demo election">
+      <div class="screen" aria-hidden="true">
+        <div class="screen-in">
+          <span class="s-meta">Chapter Demo Union · election 1</span>
+          <span class="s-phase"><span class="s-dot"></span>Certified</span>
+          <span class="s-label">Elected</span>
+          <span class="s-figure">8<small> of 12</small></span>
+          <span class="s-addr">g1qe9f…sm3t</span>
+          <ul class="s-bars detail">
+            <li><span>demo-v01</span><i></i><b>8</b></li>
+            <li><span>demo-v02</span><i></i><b>2</b></li>
+            <li><span>demo-v03</span><i></i><b>2</b></li>
+          </ul>
+          <span class="s-row detail">12 sealed · 12 opened · quorum 6</span>
+          <span class="s-hash detail">roll ea5000…01eb</span>
+        </div>
+      </div>
+      </div>
+      <figcaption>Photo: Jakub Żerdzicki on Unsplash. The screen shows the real certified result.</figcaption>
+    </figure>
   </section>
 
-  <section class="two">
+  <section class="vote" id="vote">
+    <h2>How to vote in three steps</h2>
+    <ol class="steps">
+      <li>
+        <span class="n">01</span>
+        <div><strong>Seal your vote</strong><span>The helper hides your choice with a salt that only you keep. Your wallet sends the sealed hash.</span></div>
+        <span class="capsule small hash"><span class="dot"></span>218f6f…d295</span>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <div><strong>Wait for the reveal window</strong><span>Nobody can read a sealed vote. You may replace yours until voting closes.</span></div>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <div><strong>Open your vote</strong><span>Send your choice and salt. The realm checks them against the seal and counts the vote.</span></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="refuses" aria-labelledby="refuses-title">
+    <div class="refuses-head">
+      <strong id="refuses-title">What the realm refuses</strong>
+      <span>Real messages from the chain, each covered by a test</span>
+    </div>
+    <ul>
+      <li>voting is not open</li>
+      <li>vote does not match the sealed hash</li>
+      <li>vote already opened</li>
+      <li>reveal is not open</li>
+      <li>roll can only change before nomination starts</li>
+      <li>result already certified</li>
+    </ul>
+  </section>
+
+  <section class="two" id="limits">
     <div>
       <h2>What the realm enforces</h2>
       <ul>
@@ -59,7 +121,7 @@
         <li>A result anyone can certify, and an office holder other realms can read</li>
       </ul>
     </div>
-    <div id="limits">
+    <div>
       <h2>What it cannot fix</h2>
       <ul>
         <li>Not a secret ballot: votes are public after the reveal and tied to addresses</li>
@@ -70,7 +132,16 @@
     </div>
   </section>
 
-  <footer>Built for the Gnome Tavern hackathon. Not affiliated with Gno.land. MIT licence.</footer>
+  <section class="live">
+    <dl>
+      <dt>Realm</dt><dd>gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter</dd>
+      <dt>Logic</dt><dd>gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic</dd>
+      <dt>Repo</dt><dd><a href="https://github.com/AGAkodi/Chapter">github.com/AGAkodi/Chapter</a></dd>
+      <dt>Video</dt><dd>Not published yet</dd>
+    </dl>
+  </section>
 </main>
+
+<footer class="foot">Built for the Gnome Tavern hackathon. Not affiliated with Gno.land. MIT licence.</footer>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chrome-extension: moz-extension:; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Chapter ballot helper</title>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="footer.css?v=1">
 </head>
 <body>
@@ -48,13 +48,14 @@
     <div class="field"><label for="eid">Election number</label><input id="eid" inputmode="numeric" autocomplete="off" placeholder="for example 1"></div>
     <div class="field"><label for="me">Your address</label><input id="me" class="mono" readonly autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Connect Adena to fill this in"><span class="hint">Filled in from your connected wallet. It must be on the roll.</span></div>
     <div class="field">
-      <label for="cand">Candidate</label>
-      <select id="cand-pick" hidden aria-label="Pick a candidate from your pasted list"></select>
-      <input id="cand" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="g1... from the election page">
-      <details>
-        <summary>Paste the candidate list</summary>
-        <textarea id="cand-list" aria-label="Candidate list" placeholder="Paste the Candidates table from the election page"></textarea>
-        <span class="hint">The helper picks out every g1 address so you can choose one.</span>
+      <label for="cand-pick">Candidate</label>
+      <select id="cand-pick" hidden></select>
+      <p class="hint" id="cand-none">Open this page from the <strong>Vote in this election</strong> link on the election page. It fills in the election and the candidates, so you just pick a name.</p>
+      <details id="cand-manual">
+        <summary>Use a candidate address instead</summary>
+        <input id="cand" class="mono" aria-label="Candidate address" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="g1... from the election page">
+        <textarea id="cand-list" aria-label="Candidate list" placeholder="Or paste the Candidates table from the election page"></textarea>
+        <span class="hint">The helper picks out every g1 address in a pasted table so you can choose one.</span>
       </details>
     </div>
     <div class="field">
@@ -120,8 +121,8 @@
     </div>
   </div>
 </footer>
-<script src="chapter.js?v=4"></script>
+<script src="chapter.js?v=5"></script>
 <script src="wallet.js?v=4"></script>
-<script src="helper.js?v=4"></script>
+<script src="helper.js?v=5"></script>
 </body>
 </html>

@@ -15,6 +15,34 @@
   if (params.get('org')) $('org').value = params.get('org');
   if (params.get('e')) $('eid').value = params.get('e');
 
+  // Candidates from the "Vote in this election" link. Voters pick a name;
+  // the address behind it goes into the hidden-by-default #cand field.
+  var listed = C.parseCandidates(window.location.search);
+
+  function fillPicker(items, prompt) {
+    var pick = $('cand-pick');
+    pick.textContent = '';
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = prompt;
+    pick.appendChild(first);
+    items.forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.address;
+      o.textContent = it.name;
+      pick.appendChild(o);
+    });
+    pick.hidden = items.length === 0;
+    $('cand-none').hidden = items.length > 0;
+  }
+
+  function candidateName(addr) {
+    for (var i = 0; i < listed.length; i++) if (listed[i].address === addr) return listed[i].name;
+    return '';
+  }
+
+  if (listed.length) fillPicker(listed, 'Choose a candidate');
+
   function setMode(m) {
     mode = m;
     var sealing = m === 'seal';
@@ -151,9 +179,11 @@
   }
 
   function showError(msg, fieldId) {
-    ['org', 'eid', 'me', 'cand', 'salt'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
+    ['org', 'eid', 'me', 'cand', 'cand-pick', 'salt'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); });
     $('error').hidden = !msg;
     $('error').textContent = msg;
+    // With a picker on screen, point at it rather than the folded address box.
+    if (fieldId === 'cand' && !$('cand-pick').hidden && !$('cand-manual').open) fieldId = 'cand-pick';
     if (fieldId) {
       $(fieldId).setAttribute('aria-invalid', 'true');
       $(fieldId).focus();
@@ -175,7 +205,7 @@
       ['org', C.slugError(v.org)],
       ['eid', C.electionIDError(v.eid)],
       ['me', C.addressError(v.me, 'Your address')],
-      ['cand', C.addressError(v.cand, 'The candidate')],
+      ['cand', v.cand === '' ? 'Choose a candidate.' : C.addressError(v.cand, 'The candidate')],
       ['salt', C.saltError(v.salt)],
     ];
     for (var i = 0; i < tests.length; i++) {
@@ -206,7 +236,7 @@
         'organisation: ' + v.org,
         'election: ' + v.eid,
         'voter: ' + v.me,
-        'candidate: ' + v.cand,
+        'candidate: ' + (candidateName(v.cand) ? candidateName(v.cand) + ' (' + v.cand + ')' : v.cand),
         'salt: ' + v.salt,
         'sealed hash: ' + h,
         '',
@@ -223,23 +253,11 @@
 
   $('cand-list').addEventListener('input', function () {
     var found = C.findAddresses($('cand-list').value);
-    var pick = $('cand-pick');
-    pick.textContent = '';
-    if (found.length === 0) { pick.hidden = true; return; }
-    var first = document.createElement('option');
-    first.value = '';
-    first.textContent = 'Choose one of ' + found.length + ' candidates';
-    pick.appendChild(first);
-    found.forEach(function (a) {
-      var o = document.createElement('option');
-      o.value = a;
-      o.textContent = a;
-      pick.appendChild(o);
-    });
-    pick.hidden = false;
+    if (found.length === 0 && listed.length) { fillPicker(listed, 'Choose a candidate'); return; }
+    fillPicker(found.map(function (a) { return { address: a, name: a }; }), 'Choose one of ' + found.length + ' candidates');
   });
   $('cand-pick').addEventListener('change', function () {
-    if ($('cand-pick').value) $('cand').value = $('cand-pick').value;
+    $('cand').value = $('cand-pick').value;
   });
 
   $('form').addEventListener('submit', function (e) {

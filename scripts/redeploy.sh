@@ -5,6 +5,7 @@
 #   scripts/redeploy.sh <key-name> <key-address>            # simulate only (default)
 #   MODE=deploy scripts/redeploy.sh <key-name> <key-address> # real deploy
 #   STEP=p or STEP=r                                        # one package only
+#   REALM_SUFFIX=/v2                                        # realm at chapter/v2
 #
 # Environment: CHAINID, REMOTE (default onyx-1 and the Onyx RPC), KEYHOME
 # (default: gnokey's own keybase), GAS_WANTED_P, GAS_WANTED_R, GAS_FEE_P,
@@ -41,7 +42,11 @@ find "$STAGE" -name '*_test.gno' -delete
 grep -rl "$PLACEHOLDER" "$STAGE" | xargs sed -i "s/$PLACEHOLDER/$ADDR/g"
 
 PKG="gno.land/p/$ADDR/electionlogic"
-REALM="gno.land/r/$ADDR/chapter"
+# Packages on chain cannot be replaced. A changed realm goes to a new path:
+# REALM_SUFFIX=/v2 deploys gno.land/r/<addr>/chapter/v2 (package name stays
+# chapter, as Gno ignores a /vN suffix).
+REALM="gno.land/r/$ADDR/chapter${REALM_SUFFIX:-}"
+sed -i "s#^module = .*#module = \"$REALM\"#" "$STAGE/r/chapter/gnomod.toml"
 
 home=()
 [ -n "${KEYHOME:-}" ] && home=(-home "$KEYHOME")

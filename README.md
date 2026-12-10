@@ -35,7 +35,7 @@ It cannot fix who controls the roll, vote buying, coercion, or a stolen key. See
 | Phase | Who acts | What happens |
 |---|---|---|
 | Draft | officer | `AddVoters`, `RemoveVoter` build the roll |
-| Nomination | roll members | `Nominate` with a short statement. The roll freezes at the first call (or `FreezeRoll`, which anyone may call) |
+| Nomination | officer | `AddCandidate` adds a voter from the roll with the name voters will see. The roll freezes at the first call (or `FreezeRoll`, which anyone may call) |
 | Nomination or Gap | candidates | `AttestRoll` with the roll hash they checked |
 | Voting | roll members | `Commit` a sealed vote. It can be replaced until voting closes |
 | Reveal | roll members | `Reveal` the candidate and salt. The realm recomputes the seal and counts the vote |
@@ -60,8 +60,8 @@ The examples use gnokey. Replace `<rpc>` with `https://rpc.onyx.testnets.gno.lan
    ```
    The arguments after the office are nomination start, nomination end, voting start, voting end, reveal end and the quorum (opened votes needed). The call returns the election number.
 2. Officer adds the roll, up to 100 addresses per call, comma separated: `-func AddVoters -args namteco -args 1 -args g1...,g1...,g1...`
-3. Candidates stand during nomination: `-func Nominate -args namteco -args 1 -args "My statement"`, then check the roll hash on the election page and attest: `-func AttestRoll -args namteco -args 1 -args <roll hash>`.
-4. Voters open the [ballot helper](web/helper.html) in a browser with the [Adena](https://adena.app/) wallet and press Connect Adena. Voting needs a connected wallet: the address comes from the wallet and the wallet signs the vote, which proves it comes from the voter. Choose a candidate, keep the salt (the helper offers a download), and press Seal with Adena. Adena shows the fee and asks you to approve. People who keep the same key in gnokey can open "Use gnokey instead" and run the printed `Commit` command.
+3. During nomination the officer adds each candidate, a voter on the roll, with a name: `-func AddCandidate -args namteco -args 1 -args g1... -args "Ada Obi"`. Names are unique within an election and at most 64 characters. Candidates then check the roll hash on the election page and attest: `-func AttestRoll -args namteco -args 1 -args <roll hash>`.
+4. During voting the election page shows a **Vote in this election** link. It opens the [ballot helper](web/helper.html) with the organisation, the election and the candidate list filled in, so voters pick a name and never copy an address. The list travels in the link itself; the helper still makes no network calls. Voters need the [Adena](https://adena.app/) wallet and press Connect Adena. Voting needs a connected wallet: the address comes from the wallet and the wallet signs the vote, which proves it comes from the voter. Choose a candidate, keep the salt (the helper offers a download), and press Seal with Adena. Adena shows the fee and asks you to approve. People who keep the same key in gnokey can open "Use gnokey instead" and run the printed `Commit` command.
 5. After voting closes, voters use the helper's "Open my vote" tab and press Open with Adena (or run the `Reveal` command with gnokey).
 6. After the reveal deadline anyone runs `-func Certify -args namteco -args 1`.
 
@@ -99,8 +99,8 @@ Tests are in `r/chapter/*_test.gno` and `p/electionlogic/*_test.gno`. Each attac
 |---|---|
 | 1. Timetable validated and fixed | `TestValidateTimetable`, `TestPhaseAtBoundaries`, `TestPhaseAtGap`, `TestAttackTimetableChange` |
 | 2. Roll edited only in Draft by the officer, then frozen and hashed | `TestAttackRollEditAfterNominationStart`, `TestAttackRollEditByNonOfficer`, `TestFreezeRollByAnyone`, `TestRemoveVoterInDraft`, `TestRollHashVector` |
-| 3. Officer not on the roll and not a candidate | `TestSetupRules`, `TestAttackOfficerVoting`, `TestAttackOfficerNominating` |
-| 4. Nomination by roll members, once, in Nomination | `TestNominationRules` |
+| 3. Officer not on the roll and not a candidate | `TestSetupRules`, `TestAttackOfficerVoting`, `TestAttackOfficerAsCandidate` |
+| 4. Candidates added by the officer only, from the roll, once each with a unique name, in Nomination | `TestNominationRules`, `TestAttackVoterAddsCandidate` |
 | 5. Attestation to the exact hash, before voting | `TestAttackAttestWrongHash`, `TestAttackNonCandidateAttest`, `TestAttestClosedAfterVotingStarts` |
 | 6. Seal format, one per voter, replaceable | `TestCommitmentVector`, `TestCommitmentBindsEveryField`, `TestCommitCanBeReplaced`, `TestAttackCommitBadFormat` |
 | 7. Only roll members commit, only in Voting | `TestAttackCommitByNonMember`, `TestAttackCommitBeforeVotingOpens`, `TestAttackCommitAfterVotingCloses`, `TestCodeRealmCannotVote` |
@@ -142,7 +142,7 @@ Per call on a local gnodev node (6-voter election, gas price 1 ugnot per 1000 ga
 | CreateOrg | 6.1M | 2,987 bytes |
 | CreateElection | 8.1M | 7,139 bytes |
 | AddVoters (6 addresses) | 12.5M | 16,345 bytes |
-| Nominate | 10.0M to 11.3M | 3,225 to 5,251 bytes |
+| AddCandidate | 9.6M to 11.3M | 3,176 to 5,203 bytes |
 | AttestRoll | 8.7M to 9.2M | 20 to 48 bytes |
 | Commit (seal) | 9.9M to 10.1M | 112 to 137 bytes |
 | Reveal (open) | 11.4M to 12.1M | 64 bytes |
@@ -161,6 +161,7 @@ An earlier design kept separate trees for the roll, seals and reveals and used 6
 - Block time is approximate. Windows are only as precise as block time.
 - Testnet demo only. The testnet may reset. Do not run official elections on it.
 - The seeded demo election uses demo wallets, not real voters.
+- Candidate names are public and permanent on chain. Officers should use names the candidates agree to show.
 
 ## Pilot
 

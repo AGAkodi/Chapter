@@ -127,11 +127,31 @@
     });
   }
 
+  // parseCandidates reads the candidate list from the helper link built by
+  // the realm: one "c" value per candidate, "<address>:<name>". Bad or
+  // repeated entries are skipped, so a damaged link shows fewer names
+  // rather than a wrong one.
+  function parseCandidates(search) {
+    var params = new URLSearchParams(search || '');
+    var out = [];
+    var seen = {};
+    params.getAll('c').forEach(function (raw) {
+      var i = raw.indexOf(':');
+      if (i < 0) return;
+      var addr = raw.slice(0, i);
+      var name = raw.slice(i + 1).trim();
+      if (!isAddress(addr) || !name || Array.from(name).length > 64 || seen[addr]) return;
+      seen[addr] = true;
+      out.push({ address: addr, name: name });
+    });
+    return out;
+  }
+
   var api = {
     CONFIG: CONFIG, canonical: canonical, commitment: commitment, rollHash: rollHash,
     sha256Hex: sha256Hex, newSalt: newSalt, saltError: saltError, slugError: slugError,
     electionIDError: electionIDError, isAddress: isAddress, addressError: addressError,
-    txCommand: txCommand, findAddresses: findAddresses,
+    txCommand: txCommand, findAddresses: findAddresses, parseCandidates: parseCandidates,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Chapter = api;

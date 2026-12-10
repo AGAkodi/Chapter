@@ -55,6 +55,19 @@ ok(C.electionIDError('1') === '' && C.electionIDError('01') !== '' && C.election
 const pasted = '| `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5` | statement | yes |\n| `g1f4v282mwyhu29afke4vq5r2xzcm6z3ftnugcnv` | x | no |';
 ok(C.findAddresses(pasted).length === 2, 'find addresses in pasted table');
 
+// Candidate list from the realm's vote link. This query string is copied
+// from the render_phases filetest golden output, so the realm's encoder and
+// this parser are checked against each other.
+const link = '?org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze';
+const cands = C.parseCandidates(link);
+ok(cands.length === 2, 'two candidates from link');
+ok(cands[0].address === 'g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6' && cands[0].name === 'Ada *Obi* | chair & treasurer', 'name with symbols decoded');
+ok(cands[1].name === 'Ben Eze', 'second name');
+ok(C.parseCandidates('?c=g1nope%3AX&c=' + cands[1].address + '%3A&c=' + cands[1].address).length === 0, 'bad address, empty name and missing colon skipped');
+ok(C.parseCandidates('?c=' + cands[1].address + '%3AA&c=' + cands[1].address + '%3AB').length === 1, 'repeated address kept once');
+ok(C.parseCandidates('?c=' + cands[1].address + '%3A' + 'x'.repeat(65)).length === 0, 'name over 64 skipped');
+ok(C.parseCandidates('').length === 0, 'no list');
+
 // Commands contain the values unquoted (all values are shell-safe by the rules above).
 const cmd = C.txCommand('Commit', ['namteco', '1', vector.commitments[0].commitment]);
 ok(cmd.includes('-func Commit') && cmd.includes('-args namteco') && cmd.includes(vector.commitments[0].commitment), 'commit command');

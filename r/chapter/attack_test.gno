@@ -192,12 +192,21 @@ func TestAttackOfficerVoting(cur realm, t *testing.T) {
 	})
 }
 
-func TestAttackOfficerNominating(cur realm, t *testing.T) {
+func TestAttackOfficerAsCandidate(cur realm, t *testing.T) {
 	f := newElection(cur, t, "atk-officer-nom", 3, false, 1)
 	skipTo(f.tt.NominationStart)
 	testing.SetRealm(testing.NewUserRealm(f.officer))
-	aborts(cur, t, ErrNotOnRoll, func() {
-		Nominate(cross(cur), f.org, f.id, "I am the officer.")
+	aborts(cur, t, ErrCandidateNotOnRoll, func() {
+		AddCandidate(cross(cur), f.org, f.id, f.officer, "The officer")
+	})
+}
+
+func TestAttackVoterAddsCandidate(cur realm, t *testing.T) {
+	f := newElection(cur, t, "atk-voter-add", 3, false, 1)
+	skipTo(f.tt.NominationStart)
+	testing.SetRealm(testing.NewUserRealm(f.voters[0]))
+	aborts(cur, t, ErrNotOfficer, func() {
+		AddCandidate(cross(cur), f.org, f.id, f.voters[0], "Me")
 	})
 }
 
@@ -313,8 +322,8 @@ func TestCancelRules(cur realm, t *testing.T) {
 	uassert.Equal(t, "Cancelled", ElectionResult(f.org, f.id).Phase)
 	testing.SetRealm(testing.NewUserRealm(f.officer))
 	aborts(cur, t, ErrCancelled, func() { Cancel(cross(cur), f.org, f.id, "again") })
-	testing.SetRealm(testing.NewUserRealm(f.voters[1]))
-	aborts(cur, t, ErrCancelled, func() { Nominate(cross(cur), f.org, f.id, "late") })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, ErrCancelled, func() { AddCandidate(cross(cur), f.org, f.id, f.voters[1], "Late") })
 	skipTo(f.tt.VotingStart)
 	aborts(cur, t, ErrCancelled, func() { f.commit(cur, f.voters[1], f.voters[0]) })
 	skipTo(f.tt.RevealEnd)
@@ -444,14 +453,22 @@ func TestNominationRules(cur realm, t *testing.T) {
 	f := newElection(cur, t, "nom-rules", 3, true, 1)
 	aborts(cur, t, ErrNominationClosed, func() { f.nominate(cur, f.voters[0]) }) // Draft
 	skipTo(f.tt.NominationStart)
-	testing.SetRealm(testing.NewUserRealm(addr("outsider")))
-	aborts(cur, t, ErrNotOnRoll, func() { Nominate(cross(cur), f.org, f.id, "hi") })
-	testing.SetRealm(testing.NewUserRealm(f.voters[0]))
-	aborts(cur, t, "statement: "+el.ErrTextTooLong.Error(), func() {
-		Nominate(cross(cur), f.org, f.id, strings.Repeat("x", 281))
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, ErrCandidateNotOnRoll, func() { AddCandidate(cross(cur), f.org, f.id, addr("outsider"), "Outsider") })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, ErrBadAddress, func() { AddCandidate(cross(cur), f.org, f.id, address("g1nope"), "Bad") })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, "name: "+el.ErrTextTooLong.Error(), func() {
+		AddCandidate(cross(cur), f.org, f.id, f.voters[0], strings.Repeat("x", 65))
 	})
-	f.nominate(cur, f.voters[0])
-	aborts(cur, t, ErrAlreadyNominated, func() { f.nominate(cur, f.voters[0]) })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, "name: "+el.ErrTextEmpty.Error(), func() { AddCandidate(cross(cur), f.org, f.id, f.voters[0], "") })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	AddCandidate(cross(cur), f.org, f.id, f.voters[0], "Ada Obi")
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, ErrAlreadyCandidate, func() { AddCandidate(cross(cur), f.org, f.id, f.voters[0], "Ada again") })
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	aborts(cur, t, ErrNameTaken, func() { AddCandidate(cross(cur), f.org, f.id, f.voters[1], "Ada Obi") })
 	skipTo(f.tt.NominationEnd)
 	aborts(cur, t, ErrNominationClosed, func() { f.nominate(cur, f.voters[1]) }) // Gap
 }

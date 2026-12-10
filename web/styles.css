@@ -140,6 +140,9 @@ pre.cmd {
 #intro { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-2); }
 #next { margin: 0; font-size: 14px; }
 #main-hint { margin: -8px 0 0; }
+#cand-none { margin: 0; }
+#cand-manual { display: flex; flex-direction: column; }
+#cand-manual[open] > :not(summary) { margin-top: 8px; }
 
 .page-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-3); border-top: 1px solid var(--line); padding-top: 16px; }
 

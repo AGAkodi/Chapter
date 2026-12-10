@@ -38,11 +38,11 @@ type term struct {
 }
 
 type candidate struct {
-	addr        address
-	statement   string
-	nominatedAt int64
-	attested    bool
-	attestedAt  int64
+	addr       address
+	name       string // set by the officer, shown to voters
+	addedAt    int64
+	attested   bool
+	attestedAt int64
 }
 
 type election struct {

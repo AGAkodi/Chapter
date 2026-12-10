@@ -7,43 +7,65 @@ import (
 	el "gno.land/p/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/electionlogic"
 )
 
-// Nominate puts the caller forward as a candidate. The caller must be on the
-// roll, the election must be in Nomination, and each voter can stand once.
-func Nominate(cur realm, orgSlug, electionID, statement string) {
+// AddCandidate lets the officer put a voter forward as a candidate, with the
+// name voters will pick from. The candidate must be on the roll and the
+// election must be in Nomination. Each address and each name can be used
+// once, so voters never have to tell two entries apart.
+func AddCandidate(cur realm, orgSlug, electionID string, candidateAddr address, name string) {
 	if !cur.IsCurrent() {
 		panic(ErrNotCurrent)
 	}
-	prev := cur.Previous()
-	caller := prev.Address()
-	if !prev.IsUser() {
-		panic(ErrOnlyUsers)
-	}
+	caller := cur.Previous().Address()
 
 	e := mustElection(orgSlug, electionID)
+	if caller != e.officer {
+		panic(ErrNotOfficer)
+	}
 	now := time.Now().Unix()
 	assertNotCancelled(e)
-	if !e.roll.Has(caller.String()) {
-		panic(ErrNotOnRoll)
-	}
 	if phaseOf(e, now) != el.PhaseNomination {
 		panic(ErrNominationClosed)
 	}
-	if e.candidates.Has(caller.String()) {
-		panic(ErrAlreadyNominated)
+	if !candidateAddr.IsValid() {
+		panic(ErrBadAddress)
 	}
-	if err := el.ValidateText(statement, el.MaxStatementLen); err != nil {
-		panic("statement: " + err.Error())
+	key := candidateAddr.String()
+	if !e.roll.Has(key) {
+		panic(ErrCandidateNotOnRoll)
+	}
+	if e.candidates.Has(key) {
+		panic(ErrAlreadyCandidate)
+	}
+	if err := el.ValidateText(name, el.MaxNameLen); err != nil {
+		panic("name: " + err.Error())
+	}
+	if candidateNameTaken(e, name) {
+		panic(ErrNameTaken)
 	}
 	if freezeRoll(e, now) {
 		emitFrozen(e)
 	}
-	e.candidates.Set(caller.String(), &candidate{
-		addr:        caller,
-		statement:   statement,
-		nominatedAt: now,
+	e.candidates.Set(key, &candidate{
+		addr:    candidateAddr,
+		name:    name,
+		addedAt: now,
 	})
-	e.counts.Set(caller.String(), 0)
-	chain.Emit("Nominated", "org", orgSlug, "election", electionID, "candidate", caller.String())
+	e.counts.Set(key, 0)
+	chain.Emit("CandidateAdded", "org", orgSlug, "election", electionID, "candidate", key, "name", name)
+}
+
+// candidateNameTaken compares names exactly. Candidate lists are short, so a
+// scan is cheaper than keeping a second tree.
+func candidateNameTaken(e *election, name string) bool {
+	taken := false
+	e.candidates.Iterate("", "", func(_ string, v any) bool {
+		if v.(*candidate).name == name {
+			taken = true
+			return true
+		}
+		return false
+	})
+	return taken
 }
 
 // AttestRoll lets a candidate state publicly that they have checked the

@@ -68,10 +68,15 @@ continue_election() {
   expect_fail attack-roll-edit "roll can only change before nomination starts" \
     "$OFFICER" AddVoters "$ORG" "$ID" "$(key_addr intruder)"
 
+  # The officer adds each candidate with a name voters pick from. Names say
+  # they are demo wallets, so nobody mistakes them for real people.
+  local names=(Ada Ben Chi Dayo Efe Femi)
+  local n=0
   for v in "${cands[@]}"; do
-    log "Nominate $v"
-    call "$v" Nominate "$ORG" "$ID" "Demo wallet $v, standing for $OFFICE. Plans: fees, timetable | notes." >/dev/null
+    log "AddCandidate $v"
+    call "$OFFICER" AddCandidate "$ORG" "$ID" "${ADDR[$v]}" "Demo candidate ${names[$((n % 6))]} ($v)" >/dev/null
     call "$v" AttestRoll "$ORG" "$ID" "$hash" >/dev/null
+    n=$((n + 1))
   done
 
   wait_until "$vs"

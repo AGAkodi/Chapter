@@ -28,8 +28,8 @@ func main(cur realm) {
 	chapter.AddVoters(cross(cur), "club", id, alice.String()+","+bob.String())
 
 	testing.SkipHeights(2) // nomination
-	testing.SetRealm(testing.NewUserRealm(alice))
-	chapter.Nominate(cross(cur), "club", id, "I keep good books.")
+	testing.SetRealm(testing.NewUserRealm(officer))
+	chapter.AddCandidate(cross(cur), "club", id, alice, "Alice")
 
 	testing.SkipHeights(2) // voting
 	testing.SetRealm(testing.NewUserRealm(bob))

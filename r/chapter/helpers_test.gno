@@ -77,9 +77,10 @@ func newElection(cur realm, t *testing.T, slug string, n int, gap bool, q int) f
 	return f
 }
 
+// nominate has the officer add voter v as a candidate, named after v.
 func (f fx) nominate(cur realm, v address) {
-	testing.SetRealm(testing.NewUserRealm(v))
-	Nominate(cross(cur), f.org, f.id, "I will serve.")
+	testing.SetRealm(testing.NewUserRealm(f.officer))
+	AddCandidate(cross(cur), f.org, f.id, v, "Candidate "+v.String()[:10])
 }
 
 func (f fx) commit(cur realm, v, cand address) {

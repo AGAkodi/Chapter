@@ -30,10 +30,10 @@ func main(cur realm) {
 	println(chapter.Render(page))
 
 	testing.SkipHeights(2)
-	testing.SetRealm(testing.NewUserRealm(ada))
-	chapter.Nominate(cross(cur), "namteco", "1", "I will publish *every* meeting note | no secrets")
-	testing.SetRealm(testing.NewUserRealm(ben))
-	chapter.Nominate(cross(cur), "namteco", "1", "More study rooms.")
+	testing.SetRealm(testing.NewUserRealm(officer))
+	chapter.AddCandidate(cross(cur), "namteco", "1", ada, "Ada *Obi* | chair & treasurer")
+	testing.SetRealm(testing.NewUserRealm(officer))
+	chapter.AddCandidate(cross(cur), "namteco", "1", ben, "Ben Eze")
 	println("=== NOMINATION")
 	println(chapter.Render(page))
 
@@ -127,7 +127,7 @@ func main(cur realm) {
 //
 // [Home](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter) / [NAMTECO Demo](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/namteco) / Election 1
 //
-// **Phase: Nomination.** If you are on the roll and want to stand, nominate yourself now. The roll is frozen.
+// **Phase: Nomination.** The officer is adding candidates from the roll. The roll is frozen.
 //
 // ## Timetable
 //
@@ -150,10 +150,10 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll |
+// | Candidate | Address | Attested roll |
 // |---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | no |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | no |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no |
 //
 // ## Ballots
 //
@@ -201,10 +201,10 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll |
+// | Candidate | Address | Attested roll |
 // |---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | yes |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no |
 //
 // ## Ballots
 //
@@ -229,7 +229,7 @@ func main(cur realm) {
 //
 // [Home](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter) / [NAMTECO Demo](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/namteco) / Election 1
 //
-// **Phase: Voting.** Seal your vote now. Keep your salt: you need it to open your vote later.
+// **Phase: Voting.** Seal your vote now with the vote link below. Keep your salt: you need it to open your vote later.
 //
 // ## Timetable
 //
@@ -252,10 +252,12 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll |
+// | Candidate | Address | Attested roll |
 // |---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | yes |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no |
+//
+// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
 //
 // ## Ballots
 //
@@ -280,7 +282,7 @@ func main(cur realm) {
 //
 // [Home](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter) / [NAMTECO Demo](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/namteco) / Election 1
 //
-// **Phase: Reveal.** Open your vote now with the same candidate and salt. A sealed vote that is not opened is not counted.
+// **Phase: Reveal.** Open your vote now with the vote link below, the same candidate and your salt. A sealed vote that is not opened is not counted.
 //
 // ## Timetable
 //
@@ -303,10 +305,12 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll | Opened votes |
+// | Candidate | Address | Attested roll | Opened votes |
 // |---|---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | yes | 2 |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no | 0 |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes | 2 |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no | 0 |
+//
+// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
 //
 // ## Ballots
 //
@@ -354,10 +358,10 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll | Opened votes |
+// | Candidate | Address | Attested roll | Opened votes |
 // |---|---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | yes | 2 |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no | 0 |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes | 2 |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no | 0 |
 //
 // ## Ballots
 //
@@ -405,10 +409,10 @@ func main(cur realm) {
 //
 // ## Candidates
 //
-// | Candidate | Statement | Attested roll | Opened votes |
+// | Candidate | Address | Attested roll | Opened votes |
 // |---|---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | I will publish \*every\* meeting note \| no secrets | yes | 2 |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | More study rooms\. | no | 0 |
+// | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes | 2 |
+// | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no | 0 |
 //
 // ## Ballots
 //

@@ -55,7 +55,7 @@ Retention prizes (months 3 and 6) need mainnet deployment, monthly releases, 50 
 In scope (MVP):
 1. Organisations, with a founder who is also the officer.
 2. Single-seat elections for one office, with an immutable timetable and a per-election voter roll.
-3. Self-nomination, roll attestation by candidates, sealed commit, reveal, certification, cancellation before voting opens.
+3. Candidates added by the officer with a display name (decision of 10 Dec 2026, replacing self-nomination), roll attestation by candidates, sealed commit, reveal, certification, cancellation before voting opens.
 4. Office holder record and importable getters.
 5. Markdown pages for the organisation list, an organisation, an election, and an office.
 6. A static browser helper that computes the sealed ballot hash and prints the transaction values.
@@ -72,9 +72,9 @@ Out of scope:
 
 | Role | Who | Can do |
 |---|---|---|
-| Founder and officer | Caller of CreateOrg. Stored per election at creation | Create elections, edit the roll before nomination starts, cancel before voting opens |
+| Founder and officer | Caller of CreateOrg. Stored per election at creation | Create elections, edit the roll before nomination starts, add candidates during nomination, cancel before voting opens |
 | Voter | Address on the election roll | Commit and reveal one ballot |
-| Candidate | Voter who self-nominated during nomination | Attest to the roll hash |
+| Candidate | Voter added by the officer during nomination, with a name | Attest to the roll hash |
 | Anyone | Any address | Read pages, call Certify after the reveal deadline |
 
 Separation rules: the officer cannot be on the roll, a candidate, or a voter in their own election.
@@ -92,7 +92,7 @@ Phases are derived from the current block time plus two stored flags (cancelled,
 | Phase | Condition | What is allowed |
 |---|---|---|
 | Draft | now < nominationStart | Officer edits the roll. Nothing else |
-| Nomination | nominationStart <= now < nominationEnd | Self-nomination. Roll is frozen and its hash is fixed |
+| Nomination | nominationStart <= now < nominationEnd | Officer adds candidates. Roll is frozen and its hash is fixed |
 | Gap | nominationEnd <= now < votingStart | Candidates may attest to the roll hash |
 | Voting | votingStart <= now < votingEnd | Commit, replace commit |
 | Reveal | votingEnd <= now < revealEnd | Reveal |
@@ -107,7 +107,7 @@ Each rule needs a test and a named attack test where relevant.
 1. Timetable is validated at creation (ordering, and nominationStart in the future) and is immutable afterwards.
 2. The roll can be edited only in Draft, only by the officer. After nominationStart it is frozen. The roll hash is computed from the sorted address list and stored once.
 3. The officer cannot be on the roll or be a candidate.
-4. A candidate must be on the roll and can nominate only once per election, only during Nomination.
+4. Only the officer adds candidates, only during Nomination. A candidate must be on the roll, can be added once, and needs a name (1 to 64 characters, no newlines) not already used in that election.
 5. Attestation: a candidate may attest to the exact roll hash after it is fixed and before votingStart. Attesting to a different hash panics. Attestations are listed on the election page.
 6. Commitment: `commitment = hex(sha256(canonical))` where canonical is defined in section 9. One commitment per voter. A voter may replace it until voting closes.
 7. Only roll members can commit. Only during Voting.
@@ -138,7 +138,7 @@ chapter/
     state.gno                       unexported avl trees, structs
     org.gno                         CreateOrg
     election.gno                    CreateElection, AddVoters, RemoveVoters, Cancel
-    nominate.gno                    Nominate, AttestRoll
+    nominate.gno                    AddCandidate, AttestRoll
     vote.gno                        Commit, Reveal
     certify.gno                     Certify, office term writes
     getters.gno                     importable read functions
@@ -189,7 +189,7 @@ caller := cur.Previous().Address()
 ```
 Note (7 Dec 2026): the docs disagree on the first line. gno-security-guide section 8 and 9 ask for it. gno-interrealm-v2 section 5.2 says your own `cur` is always current, so the check refuses nobody. It costs nothing, so Chapter keeps it as defence in depth and to match the security checklist. Logged in docs/verification-log.md. Do not use `unsafe.OriginCaller()` for authorisation, since the docs call it Gno's `tx.origin` with the same phishing risk [V: effective-gno].
 
-For ballot actions (Nominate, AttestRoll, Commit, Reveal), also require `cur.Previous().IsUser()` so a contract cannot vote for someone [V: `IsUser()` is `IsUserCall() || IsUserRun()`, true for MsgCall and MsgRun, false for code realms; tested in Spike C].
+For ballot actions (AttestRoll, Commit, Reveal), also require `cur.Previous().IsUser()` so a contract cannot vote for someone [V: `IsUser()` is `IsUserCall() || IsUserRun()`, true for MsgCall and MsgRun, false for code realms; tested in Spike C].
 
 Entry points:
 
@@ -199,7 +199,7 @@ Entry points:
 | `CreateElection(cur, org, office, nomStart, nomEnd, voteStart, voteEnd, revealEnd, quorum)` | officer | Returns the election ID. Times are int64 unix seconds |
 | `AddVoters(cur, org, electionID, addresses)` | officer, Draft only | Comma-separated string. Validate each address with `address.IsValid()` [V] |
 | `RemoveVoter(cur, org, electionID, address)` | officer, Draft only | |
-| `Nominate(cur, org, electionID, statement)` | roll member | Statement capped at 280 characters |
+| `AddCandidate(cur, org, electionID, candidate, name)` | officer | Candidate on the roll, once; name 1 to 64 characters, unique in the election |
 | `AttestRoll(cur, org, electionID, rollHash)` | candidate | Must equal the stored hash |
 | `Commit(cur, org, electionID, commitment)` | roll member | 64 lowercase hex characters |
 | `Reveal(cur, org, electionID, candidate, salt)` | roll member | |
@@ -240,7 +240,7 @@ Election   id, orgSlug, office, officer address, timetable, quorum,
            counts (avl: candidate address -> int),
            cancelled bool, cancelReason string,
            certified bool, result Result
-Candidate  address, statement, attested bool, attestedHash string
+Candidate  address, name, attested bool, attestedHash string
 Result     status (Elected|Tied|Void), winner address, tiedSet []address,
            committed int, revealed int, certifiedAt int64, rollHash string
 Term       holder address, electionID, from int64
@@ -263,7 +263,7 @@ The limits section must say all of this:
 Demo video (target 3 to 4 minutes):
 1. Problem in 20 seconds.
 2. Create an organisation and an election with 12 test wallets on the roll.
-3. Nominate, attest, commit with the helper page, reveal, certify. Show the election card at each step.
+3. Officer adds candidates, candidates attest, voters commit from the election page's vote link, reveal, certify. Show the election card at each step.
 4. Show three attacks failing on screen: voting twice or with a wrong salt, revealing early, editing the roll after nomination.
 5. Show a second realm reading `OfficeHolder`.
 6. If the pilot ran, show the real participation numbers and say plainly that it was a shadow election.

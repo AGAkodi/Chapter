@@ -49,6 +49,8 @@ STEP=r scripts/redeploy.sh <your-key> <your-address>
 STEP=r MODE=deploy scripts/redeploy.sh <your-key> <your-address>
 ```
 
+A changed realm cannot replace the one already on chain. Deploy it at a new path with `REALM_SUFFIX`, for example `REALM_SUFFIX=/v2 STEP=r MODE=deploy scripts/redeploy.sh <your-key> <your-address>`, which deploys `gno.land/r/<your-address>/chapter/v2`. Simulate first with the same command without `MODE=deploy`.
+
 The default is 70,000,000 gas wanted and 70000ugnot. Raise them with `GAS_WANTED_R` and `GAS_FEE_R` if the simulation says so. If the realm is refused, look up its exact path on https://gpas.latest.testnets.gno.land.
 
 ## 4. Check

@@ -17,6 +17,11 @@ import (
 // "/r/g1.../chapter". Computed once at deploy time.
 var basePath = strings.TrimPrefix(unsafe.CurrentRealm().PkgPath(), "gno.land")
 
+// HelperURL is the hosted ballot helper. The election page links to it with
+// the organisation, election and candidate list in the query string, so a
+// voter picks a name instead of copying an address.
+const HelperURL = "https://agakodi.github.io/Chapter/helper.html"
+
 // Render routes:
 //
 //	""                         organisation list and how it works
@@ -87,7 +92,7 @@ func renderHome() string {
 	b.WriteString("Elections for small organisations, with every rule enforced by this realm and every step public.\n\n")
 	b.WriteString("## How it works\n\n")
 	b.WriteString("1. An officer creates an election with a fixed timetable and a voter roll.\n")
-	b.WriteString("2. When nomination opens, the roll is frozen and its hash is fixed. Voters on the roll can stand as candidates. Candidates can attest that they checked the roll.\n")
+	b.WriteString("2. When nomination opens, the roll is frozen and its hash is fixed. The officer adds candidates from the roll, each with a name. Candidates can attest that they checked the roll.\n")
 	b.WriteString("3. During voting, each voter seals a vote: a hash of their choice and a secret salt.\n")
 	b.WriteString("4. During reveal, each voter opens the vote by sending the choice and the salt. Only opened votes count.\n")
 	b.WriteString("5. After the reveal deadline anyone can certify the result. An elected winner becomes the office holder, which other realms can read.\n\n")
@@ -113,10 +118,10 @@ func renderAbout() string {
 	b.WriteString("## What this realm enforces\n\n")
 	b.WriteString("- The timetable is fixed when the election is created. No function can change it.\n")
 	b.WriteString("- The roll can change only before nomination starts. After that it is frozen and its hash is public.\n")
-	b.WriteString("- Only voters on the roll can stand, seal and open votes, and each can open one vote.\n")
+	b.WriteString("- Only voters on the roll can be candidates, seal and open votes, and each can open one vote.\n")
 	b.WriteString("- A vote counts only if the opened choice and salt match the sealed hash.\n")
 	b.WriteString("- Anyone can certify after the reveal deadline. The result is computed here, not announced by a person.\n")
-	b.WriteString("- The officer cannot be on the roll, stand, or vote in their own election.\n\n")
+	b.WriteString("- The officer adds the candidates, but cannot be on the roll, be a candidate, or vote in their own election.\n\n")
 	b.WriteString("## What it cannot fix\n\n")
 	b.WriteString("- Not a secret ballot. Votes are public after they are opened and tied to addresses. Vote buying and coercion remain possible.\n")
 	b.WriteString("- The roll is only as honest as the officer. Chapter makes the officer's actions public. It cannot decide who should be on the roll.\n")
@@ -181,13 +186,13 @@ func phaseAdvice(e *election, ph el.Phase) string {
 	case el.PhaseDraft:
 		return "The officer is preparing the roll. Check that your address is on it before nomination opens."
 	case el.PhaseNomination:
-		return "If you are on the roll and want to stand, nominate yourself now. The roll is frozen."
+		return "The officer is adding candidates from the roll. The roll is frozen."
 	case el.PhaseGap:
 		return "Nomination is closed. Candidates can attest the roll hash. Voting opens soon."
 	case el.PhaseVoting:
-		return "Seal your vote now. Keep your salt: you need it to open your vote later."
+		return "Seal your vote now with the vote link below. Keep your salt: you need it to open your vote later."
 	case el.PhaseReveal:
-		return "Open your vote now with the same candidate and salt. A sealed vote that is not opened is not counted."
+		return "Open your vote now with the vote link below, the same candidate and your salt. A sealed vote that is not opened is not counted."
 	case el.PhaseClosed:
 		return "The reveal deadline has passed. Anyone can certify the result now."
 	case el.PhaseCertified:
@@ -256,9 +261,9 @@ func renderElection(slug, id string) string {
 	} else {
 		showVotes := ph == el.PhaseReveal || ph == el.PhaseClosed || ph == el.PhaseCertified
 		if showVotes {
-			b.WriteString("| Candidate | Statement | Attested roll | Opened votes |\n|---|---|---|---|\n")
+			b.WriteString("| Candidate | Address | Attested roll | Opened votes |\n|---|---|---|---|\n")
 		} else {
-			b.WriteString("| Candidate | Statement | Attested roll |\n|---|---|---|\n")
+			b.WriteString("| Candidate | Address | Attested roll |\n|---|---|---|\n")
 		}
 		e.candidates.Iterate("", "", func(key string, v any) bool {
 			c := v.(*candidate)
@@ -266,7 +271,7 @@ func renderElection(slug, id string) string {
 			if c.attested {
 				att = "yes"
 			}
-			row := "| " + code(c.addr.String()) + " | " + sanitize.TableCell(c.statement) + " | " + att
+			row := "| " + sanitize.TableCell(c.name) + " | " + code(c.addr.String()) + " | " + att
 			if showVotes {
 				n := e.counts.Get(key).(int)
 				row += " | " + strconv.Itoa(n)
@@ -275,6 +280,9 @@ func renderElection(slug, id string) string {
 			return false
 		})
 		b.WriteString("\n")
+		if ph == el.PhaseVoting || ph == el.PhaseReveal {
+			b.WriteString("**[Vote in this election](" + helperLink(e) + ")**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.\n\n")
+		}
 	}
 
 	b.WriteString("## Ballots\n\n")
@@ -401,6 +409,37 @@ func renderOffice(slug, officeSlug string) string {
 	for i := len(off.terms) - 1; i >= 0; i-- {
 		t := off.terms[i]
 		b.WriteString("| " + fmtTime(t.from) + " | " + code(t.holder.String()) + " | " + link(t.electionID, electionPath(slug, t.electionID)) + " |\n")
+	}
+	return b.String()
+}
+
+// helperLink builds the ballot helper URL for one election. Each candidate
+// is one "c" value of the form "<address>:<name>". Addresses never contain
+// a colon, so the helper splits at the first one.
+func helperLink(e *election) string {
+	q := "?org=" + queryEscape(e.orgSlug) + "&e=" + queryEscape(e.id)
+	e.candidates.Iterate("", "", func(key string, v any) bool {
+		q += "&c=" + queryEscape(key+":"+v.(*candidate).name)
+		return false
+	})
+	return HelperURL + q
+}
+
+// queryEscape percent-encodes every byte outside the URL unreserved set.
+// Spaces become %20, so the link is also safe inside Markdown.
+func queryEscape(s string) string {
+	const hex = "0123456789ABCDEF"
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+			c == '-' || c == '_' || c == '.' || c == '~' {
+			b.WriteByte(c)
+			continue
+		}
+		b.WriteByte('%')
+		b.WriteByte(hex[c>>4])
+		b.WriteByte(hex[c&15])
 	}
 	return b.String()
 }

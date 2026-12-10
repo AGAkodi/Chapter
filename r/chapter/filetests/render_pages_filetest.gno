@@ -31,8 +31,8 @@ func main(cur realm) {
 	chapter.Cancel(cross(cur), "chess-club", "1", "Wrong office *name*")
 
 	testing.SkipHeights(2)
-	testing.SetRealm(testing.NewUserRealm(ada))
-	chapter.Nominate(cross(cur), "chess-club", "2", "Solo run.")
+	testing.SetRealm(testing.NewUserRealm(officer))
+	chapter.AddCandidate(cross(cur), "chess-club", "2", ada, "Ada")
 	testing.SkipHeights(2)
 	testing.SetRealm(testing.NewUserRealm(ada))
 	chapter.Commit(cross(cur), "chess-club", "2", el.Commitment("chess-club", "2", ada.String(), ada.String(), "salt-0123456789abcdef"))
@@ -72,7 +72,7 @@ func main(cur realm) {
 // ## How it works
 //
 // 1. An officer creates an election with a fixed timetable and a voter roll.
-// 2. When nomination opens, the roll is frozen and its hash is fixed. Voters on the roll can stand as candidates. Candidates can attest that they checked the roll.
+// 2. When nomination opens, the roll is frozen and its hash is fixed. The officer adds candidates from the roll, each with a name. Candidates can attest that they checked the roll.
 // 3. During voting, each voter seals a vote: a hash of their choice and a secret salt.
 // 4. During reveal, each voter opens the vote by sending the choice and the salt. Only opened votes count.
 // 5. After the reveal deadline anyone can certify the result. An elected winner becomes the office holder, which other realms can read.
@@ -141,7 +141,7 @@ func main(cur realm) {
 // ## How it works
 //
 // 1. An officer creates an election with a fixed timetable and a voter roll.
-// 2. When nomination opens, the roll is frozen and its hash is fixed. Voters on the roll can stand as candidates. Candidates can attest that they checked the roll.
+// 2. When nomination opens, the roll is frozen and its hash is fixed. The officer adds candidates from the roll, each with a name. Candidates can attest that they checked the roll.
 // 3. During voting, each voter seals a vote: a hash of their choice and a secret salt.
 // 4. During reveal, each voter opens the vote by sending the choice and the salt. Only opened votes count.
 // 5. After the reveal deadline anyone can certify the result. An elected winner becomes the office holder, which other realms can read.
@@ -200,10 +200,10 @@ func main(cur realm) {
 //
 // - The timetable is fixed when the election is created. No function can change it.
 // - The roll can change only before nomination starts. After that it is frozen and its hash is public.
-// - Only voters on the roll can stand, seal and open votes, and each can open one vote.
+// - Only voters on the roll can be candidates, seal and open votes, and each can open one vote.
 // - A vote counts only if the opened choice and salt match the sealed hash.
 // - Anyone can certify after the reveal deadline. The result is computed here, not announced by a person.
-// - The officer cannot be on the roll, stand, or vote in their own election.
+// - The officer adds the candidates, but cannot be on the roll, be a candidate, or vote in their own election.
 //
 // ## What it cannot fix
 //

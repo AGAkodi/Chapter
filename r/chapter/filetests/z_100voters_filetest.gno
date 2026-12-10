@@ -35,8 +35,8 @@ func main(cur realm) {
 
 	testing.SkipHeights(2)
 	for i := 0; i < 3; i++ {
-		testing.SetRealm(testing.NewUserRealm(voters[i]))
-		chapter.Nominate(cross(cur), "big-union", id, "Candidate statement number "+strconv.Itoa(i))
+		testing.SetRealm(testing.NewUserRealm(officer))
+		chapter.AddCandidate(cross(cur), "big-union", id, voters[i], "Candidate number "+strconv.Itoa(i))
 	}
 	testing.SkipHeights(2)
 	for i, v := range voters {
@@ -61,8 +61,8 @@ func main(cur realm) {
 // 100 100 true
 
 // Storage:
-// gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter: 332648
+// gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter: 332628
 // gno.land/r/test/load: 0
 
 // Gas:
-// 489297669
+// 489817610

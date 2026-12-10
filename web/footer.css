@@ -1,0 +1,30 @@
+/* Site footer, shared by the landing page and the ballot helper. A rounded
+   card: brand and links on top, a hairline, then the legal line. */
+.site-foot { max-width: 1200px; margin: 0 auto; padding: 32px 32px 48px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.sf-card {
+  padding: 40px; border-radius: 24px; background: #ffffff;
+  border: 1px solid rgba(22, 22, 22, 0.08); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.sf-top { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wrap; padding-bottom: 32px; border-bottom: 1px solid rgba(22, 22, 22, 0.08); }
+.sf-brand { max-width: 320px; display: flex; flex-direction: column; gap: 16px; }
+.sf-logo { display: inline-flex; align-items: center; gap: 8px; color: #161616; text-decoration: none; font-size: 18px; font-weight: 600; }
+.sf-brand p { margin: 0; font-size: 13px; line-height: 20px; color: #737373; }
+.sf-icons { display: flex; gap: 12px; }
+.sf-icons a { display: inline-flex; width: 20px; height: 20px; color: #161616; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sf-icons a:hover { color: #525252; }
+.sf-icons svg { width: 20px; height: 20px; fill: currentColor; }
+.sf-icons svg.sf-stroke { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.sf-cols { display: grid; grid-template-columns: repeat(3, minmax(120px, auto)); gap: 48px; }
+.sf-cols div { display: flex; flex-direction: column; gap: 12px; }
+.sf-cols strong { font-size: 14px; font-weight: 500; color: #161616; margin-bottom: 4px; }
+.sf-cols a { font-size: 13px; line-height: 20px; color: #737373; text-decoration: none; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sf-cols a:hover { color: #161616; }
+.sf-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 24px; font-size: 12px; line-height: 16px; color: #737373; }
+.site-foot a:focus-visible { outline: 2px solid #161616; outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 860px) {
+  .site-foot { padding: 24px 20px 40px; }
+  .sf-card { padding: 24px; border-radius: 20px; }
+  .sf-top { flex-direction: column; gap: 32px; }
+  .sf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+}

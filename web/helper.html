@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chrome-extension: moz-extension:; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Chapter ballot helper</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="footer.css?v=1">
 </head>
 <body>
 <header class="bar">
@@ -91,8 +92,34 @@
     <p class="hint" id="next"></p>
   </section>
 
-  <footer>Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. Adena signs and sends the transaction. <a href="index.html">About Chapter</a></footer>
+  <p class="page-note">Your vote is public after the reveal. This is not a secret ballot. This page makes no network calls and stores nothing. Adena signs and sends the transaction.</p>
 </main>
+<footer class="site-foot">
+  <div class="sf-card">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="sf-logo" href="index.html">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#161616"/><path d="M2.5 7 12 13.5 21.5 7" stroke="#fafafa" stroke-width="1.6" fill="none"/><circle cx="12" cy="14.5" r="3.4" fill="#B4530A"/></svg>
+          <span>Chapter</span>
+        </a>
+        <p>Sealed votes and a public count for student unions, departments and clubs, on the Gno.land Onyx testnet.</p>
+        <div class="sf-icons">
+          <a href="https://github.com/AGAkodi/Chapter" aria-label="Chapter on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+          <a href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter" aria-label="The realm on gnoweb"><svg viewBox="0 0 24 24" aria-hidden="true" class="sf-stroke"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></a>
+        </div>
+      </div>
+      <nav class="sf-cols" aria-label="Footer">
+        <div><strong>Vote</strong><a href="helper.html">Ballot helper</a><a href="index.html#vote">How to vote</a><a href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter:org/chapter-demo/e/1">Demo election</a></div>
+        <div><strong>Learn</strong><a href="index.html#enforces">Rules</a><a href="index.html#limits">Limits</a><a href="https://github.com/AGAkodi/Chapter/blob/main/docs/verification-log.md">Verification log</a></div>
+        <div><strong>Project</strong><a href="https://github.com/AGAkodi/Chapter">Code</a><a href="https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter">Realm on Onyx</a><a href="https://github.com/AGAkodi/Chapter/blob/main/LICENSE">MIT licence</a></div>
+      </nav>
+    </div>
+    <div class="sf-bottom">
+      <span>© 2026 Chapter. Built for the Gnome Tavern hackathon. Not affiliated with Gno.land.</span>
+      <span>Photos: Element5 Digital, Marco Chilese and Kelvin Moquete on Unsplash</span>
+    </div>
+  </div>
+</footer>
 <script src="chapter.js?v=4"></script>
 <script src="wallet.js?v=4"></script>
 <script src="helper.js?v=4"></script>

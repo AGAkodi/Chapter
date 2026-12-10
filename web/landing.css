@@ -186,7 +186,6 @@ h2 { margin: 0 0 32px; font-size: 28px; line-height: 1.2; font-weight: 500; lett
 .live dd { margin: 0; font-family: var(--mono); color: var(--text-2); overflow-wrap: anywhere; }
 .live dd a { color: var(--text-2); }
 
-.foot { max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; font-size: 13px; color: var(--text-3); }
 
 /* One entrance: the headline rows rise in with a short stagger */
 @media (prefers-reduced-motion: no-preference) {
@@ -214,5 +213,4 @@ h2 { margin: 0 0 32px; font-size: 28px; line-height: 1.2; font-weight: 500; lett
   .flip .split-head, .flip .split-img, .flip .points { grid-column: 1; grid-row: auto; }
   .split-img img { aspect-ratio: 4 / 3; border-radius: 20px; }
   .badge, .flip .badge { width: 88px; height: 88px; padding: 12px; font-size: 12px; line-height: 16px; top: -16px; right: 12px; left: auto; }
-  .foot { padding: 24px 20px 40px; }
-}
+  }

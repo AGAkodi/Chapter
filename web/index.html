@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Chapter: sealed votes and a public count for small elections</title>
-<link rel="stylesheet" href="landing.css?v=10">
+<link rel="stylesheet" href="landing.css?v=12">
 </head>
 <body>
 <header class="nav">
@@ -16,6 +16,7 @@
   <nav class="links" aria-label="Sections">
     <a href="#election">Demo election</a>
     <a href="#vote">How to vote</a>
+    <a href="#enforces">Rules</a>
     <a href="#limits">Limits</a>
   </nav>
   <a class="nav-code" href="https://github.com/AGAkodi/Chapter">Code</a>
@@ -104,25 +105,40 @@
     </ul>
   </section>
 
-  <section class="two" id="limits">
-    <div>
+  <section class="split" id="enforces">
+    <div class="split-head">
       <h2>What the realm enforces</h2>
-      <ul>
-        <li>A timetable no one can change after creation</li>
-        <li>A roll that freezes when nomination opens, with a public hash candidates can attest</li>
-        <li>One counted vote per voter, checked against its seal</li>
-        <li>A result anyone can certify, and an office holder other realms can read</li>
-      </ul>
+      <p>Rules the code checks on every call. No one can skip them, the officer included.</p>
     </div>
-    <div>
+    <figure class="split-img">
+      <img src="img/padlocks.jpg" width="900" height="1200" loading="lazy" alt="Padlocks locked onto a railing, in black and white">
+      <span class="badge">Checked on chain</span>
+    </figure>
+    <ol class="points">
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>A fixed timetable</strong><span>Nomination, sealing and reveal windows are set when the election is created. No one can move them.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span><div><strong>A frozen, public roll</strong><span>The roll freezes when nomination opens. Candidates attest its public hash.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><strong>Sealed until the reveal</strong><span>Only the hash is on chain while voting is open. You may replace your sealed vote until voting closes.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><strong>One counted vote per voter</strong><span>An opened vote must match its seal. A second opening is refused.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><div><strong>A result anyone can certify</strong><span>After the reveal window, anyone can certify the count. Other realms can read the office holder.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="split flip" id="limits">
+    <div class="split-head">
       <h2>What it cannot fix</h2>
-      <ul>
-        <li>Not a secret ballot: votes are public after the reveal and tied to addresses</li>
-        <li>The roll is only as honest as the officer</li>
-        <li>Vote buying and coercion remain possible</li>
-        <li>Testnet demo only. Do not run official elections on it</li>
-      </ul>
+      <p>Chapter makes an election checkable. It does not make people honest.</p>
     </div>
+    <figure class="split-img">
+      <img src="img/hands.jpg" width="900" height="1200" loading="lazy" alt="Silhouettes of a crowd with raised hands, in black and white">
+      <span class="badge">Honest limits</span>
+    </figure>
+    <ol class="points">
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>Not a secret ballot</strong><span>Opened votes are public and tied to addresses.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><strong>The roll is only as honest as the officer</strong><span>Chapter makes the officer's actions public. It cannot decide who should be on the roll.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></span><div><strong>Vote buying and coercion remain possible</strong><span>Code cannot see pressure on voters away from the chain.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/></svg></span><div><strong>A running tally during the reveal</strong><span>Voters can see partial results and may choose not to open. Unopened votes do not count.</span></div></li>
+        <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 20h16L14 9V3"/></svg></span><div><strong>Testnet demo only</strong><span>The testnet may reset. Do not run official elections on it.</span></div></li>
+    </ol>
   </section>
 
   <section class="live">
@@ -135,6 +151,6 @@
   </section>
 </main>
 
-<footer class="foot">Built for the Gnome Tavern hackathon. Not affiliated with Gno.land. MIT licence.</footer>
+<footer class="foot">Built for the Gnome Tavern hackathon. Not affiliated with Gno.land. MIT licence. Photos from Unsplash by Element5 Digital, Marco Chilese and Kelvin Moquete.</footer>
 </body>
 </html>

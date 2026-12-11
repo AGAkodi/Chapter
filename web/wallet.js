@@ -139,7 +139,7 @@
     return w.SwitchNetwork(c.chainId).then(function (res) {
       if (res.type === 'SWITCH_NETWORK_SUCCESS' || res.type === 'REDUNDANT_CHANGE_REQUEST') return null;
       if (res.type === 'UNADDED_NETWORK') {
-        return w.AddNetwork({ chainId: c.chainId, chainName: 'Gno.land Onyx testnet', rpcUrl: c.remote }).then(function (add) {
+        return w.AddNetwork({ chainId: c.chainId, chainName: c.chainName || c.chainId, rpcUrl: c.remote }).then(function (add) {
           if (add.type !== 'ADD_NETWORK_SUCCESS' && add.type !== 'NETWORK_ALREADY_EXISTS') {
             throw fail(add.type, 'Adena did not add the ' + c.chainId + ' network.');
           }

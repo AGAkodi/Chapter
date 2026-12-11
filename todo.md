@@ -203,6 +203,13 @@ Exit check: a judge can understand and run the project from the README alone.
 
 ## Phase 9: Submission and buffer (Wed 16 to Thu 17 Dec)
 
+Rule change of 11 Dec 2026: the build must be live on Gno.land mainnet (`gnoland-1`) by Fri 18 Dec 01:00 UTC, deployed from the testnet key. See docs/deploy.md section 6.
+
+- [ ] Deploy the v2 realm on Onyx so the newest build passes GPAS before the screening cut-off (Wed 16 Dec 01:00 UTC).
+- [ ] Wait for the organisers' GNOT at the deployer address, then deploy `p/electionlogic` and `r/chapter` on mainnet with `CHAINID=gnoland-1 REMOTE=https://rpc.gno.land:443`.
+- [ ] Run a small real election on mainnet and point the helper default and the site links at mainnet.
+- [ ] DoraHacks: add "Mainnet deployment link" and "Mainnet realm or package path" as the first two lines of the build's Details, and save.
+
 - [ ] Final run: `gno fmt`, `gno lint`, `gno test ./...` all green. Re-run `scripts/e2e-local.sh`.
 - [ ] Confirm the testnet deployment still works (testnets may reset). If it was reset, run `scripts/redeploy.sh` and `scripts/seed-testnet.sh`, then update every link.
 - [ ] Check the submission list from the hackathon brief: deployment link, public repo, README, demo video, short description, genuine Gno component, name without the "Gno" prefix.

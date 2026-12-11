@@ -257,7 +257,7 @@ func main(cur realm) {
 // | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes |
 // | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no |
 //
-// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
+// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?net=&r=gno.land%2Fr%2Fg1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5%2Fchapter&org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
 //
 // ## Ballots
 //
@@ -310,7 +310,7 @@ func main(cur realm) {
 // | Ada \*Obi\* \| chair \& treasurer | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | yes | 2 |
 // | Ben Eze | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | no | 0 |
 //
-// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
+// **[Vote in this election](https://agakodi.github.io/Chapter/helper.html?net=&r=gno.land%2Fr%2Fg1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5%2Fchapter&org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze)**: the ballot helper opens with these candidates. Pick a name, connect your wallet, and seal or open your vote.
 //
 // ## Ballots
 //

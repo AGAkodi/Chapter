@@ -17,7 +17,8 @@
 
   // Candidates from the "Vote in this election" link. Voters pick a name;
   // the address behind it goes into the hidden-by-default #cand field.
-  var listed = C.parseCandidates(window.location.search);
+  var linkError = C.useLinkNetwork(window.location.search);
+  var listed = linkError ? [] : C.parseCandidates(window.location.search);
 
   function fillPicker(items, prompt) {
     var pick = $('cand-pick');
@@ -297,6 +298,7 @@
   });
 
   setMode('seal');
+  if (linkError) showError(linkError);
   setWalletBar('checking', 'Looking for the Adena wallet...');
   W.waitForAdena(1500).then(showWalletState);
 })();

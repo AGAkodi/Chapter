@@ -72,3 +72,25 @@ NS=<your-address> scripts/seed-testnet.sh run
 ```
 
 It funds the 12 demo voters from the officer, runs a full election (about 20 minutes), runs the attack demonstrations, and saves every output in `demo-output/onyx/` for the video.
+
+## 6. Mainnet (gnoland-1)
+
+The hackathon rules changed on 11 Dec 2026: a build must be live on Gno.land mainnet to be judged. Mainnet is chain ID `gnoland-1`, RPC `https://rpc.gno.land:443`. On 11 Dec the gas price was 1 ugnot per 1000 gas (`gnokey query auth/gasprice`) and storage cost 100 ugnot per byte (`params/vm:p:storage_price`). The libraries Chapter imports (`p/nt/avl/v0`, `p/nt/seqid/v0`, `p/nt/ufmt/v0`, `p/nt/markdown/sanitize/v0`) are on mainnet.
+
+Deploy from the same key as on testnet, because that is the address the organisers fund. Mainnet has nothing at Chapter's paths yet, so deploy the plain `chapter` path, with no `REALM_SUFFIX`. Expect about 9.7 GNOT of storage deposit for both packages and about 0.1 GNOT of gas; a demo election needs a few GNOT more. Check the balance first:
+
+```sh
+gnokey query bank/balances/<your-address> -remote https://rpc.gno.land:443
+```
+
+Then simulate and deploy each package, the pure package first:
+
+```sh
+export CHAINID=gnoland-1 REMOTE=https://rpc.gno.land:443
+STEP=p scripts/redeploy.sh <your-key> <your-address>
+STEP=p MODE=deploy scripts/redeploy.sh <your-key> <your-address>
+STEP=r scripts/redeploy.sh <your-key> <your-address>
+STEP=r MODE=deploy scripts/redeploy.sh <your-key> <your-address>
+```
+
+The page is then at `https://gno.land/r/<your-address>/chapter`. The vote link on each election page names its chain ID and realm (`net=` and `r=`), and the helper accepts only the networks and realms listed in `NETWORKS` in `web/chapter.js`, so one hosted helper serves testnet and mainnet.

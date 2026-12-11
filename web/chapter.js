@@ -8,10 +8,49 @@
   var CONFIG = {
     realmPath: 'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter',
     chainId: 'onyx-1',
+    chainName: 'Gno.land Onyx testnet',
     remote: 'https://rpc.onyx.testnets.gno.land:443',
     gasFee: '10000ugnot',
     gasWanted: '10000000',
   };
+
+  // Networks and the Chapter realms the helper will send votes to. A vote
+  // link names its network and realm; anything not listed here is refused,
+  // so a crafted link cannot point votes at a look-alike realm.
+  var NETWORKS = {
+    'onyx-1': {
+      chainName: 'Gno.land Onyx testnet',
+      remote: 'https://rpc.onyx.testnets.gno.land:443',
+      realms: [
+        'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter',
+        'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2',
+      ],
+    },
+    'gnoland-1': {
+      chainName: 'Gno.land',
+      remote: 'https://rpc.gno.land:443',
+      realms: ['gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter'],
+    },
+  };
+
+  // useLinkNetwork switches CONFIG to the network and realm named by a vote
+  // link (?net=..&r=..). It returns an error message, or '' when the link
+  // names none or a known one.
+  function useLinkNetwork(search) {
+    var p = new URLSearchParams(search || '');
+    var net = p.get('net');
+    var realm = p.get('r');
+    if (!net && !realm) return '';
+    var n = Object.prototype.hasOwnProperty.call(NETWORKS, net || '') ? NETWORKS[net] : null;
+    if (!n || n.realms.indexOf(realm) < 0) {
+      return 'This vote link names a network or realm the helper does not know. Open it again from the election page.';
+    }
+    CONFIG.chainId = net;
+    CONFIG.chainName = n.chainName;
+    CONFIG.remote = n.remote;
+    CONFIG.realmPath = realm;
+    return '';
+  }
 
   var VERSION = 'chapter/v1';
   var SALT_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -152,6 +191,7 @@
     sha256Hex: sha256Hex, newSalt: newSalt, saltError: saltError, slugError: slugError,
     electionIDError: electionIDError, isAddress: isAddress, addressError: addressError,
     txCommand: txCommand, findAddresses: findAddresses, parseCandidates: parseCandidates,
+    NETWORKS: NETWORKS, useLinkNetwork: useLinkNetwork,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Chapter = api;

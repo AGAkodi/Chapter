@@ -68,6 +68,14 @@ ok(C.parseCandidates('?c=' + cands[1].address + '%3AA&c=' + cands[1].address + '
 ok(C.parseCandidates('?c=' + cands[1].address + '%3A' + 'x'.repeat(65)).length === 0, 'name over 64 skipped');
 ok(C.parseCandidates('').length === 0, 'no list');
 
+// Network and realm from the vote link: only listed realms are accepted.
+const before = JSON.stringify(C.CONFIG);
+ok(C.useLinkNetwork('?net=gnoland-1&r=gno.land/r/g1attacker000000000000000000000000000000/chapter') !== '' && JSON.stringify(C.CONFIG) === before, 'unknown realm refused, config unchanged');
+ok(C.useLinkNetwork('?net=nope-1&r=' + C.CONFIG.realmPath) !== '', 'unknown network refused');
+ok(C.useLinkNetwork('?org=x') === '' && JSON.stringify(C.CONFIG) === before, 'no network in link keeps defaults');
+ok(C.useLinkNetwork('?net=gnoland-1&r=gno.land%2Fr%2Fg1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp%2Fchapter') === '' && C.CONFIG.chainId === 'gnoland-1' && C.CONFIG.remote === 'https://rpc.gno.land:443', 'mainnet link switches network');
+C.useLinkNetwork('?net=onyx-1&r=gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter');
+
 // Commands contain the values unquoted (all values are shell-safe by the rules above).
 const cmd = C.txCommand('Commit', ['namteco', '1', vector.commitments[0].commitment]);
 ok(cmd.includes('-func Commit') && cmd.includes('-args namteco') && cmd.includes(vector.commitments[0].commitment), 'commit command');

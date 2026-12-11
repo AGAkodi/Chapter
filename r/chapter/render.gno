@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"chain/runtime"
 	"chain/runtime/unsafe"
 
 	"gno.land/p/nt/markdown/sanitize/v0"
@@ -15,7 +16,11 @@ import (
 
 // basePath is the gnoweb path of this realm, for example
 // "/r/g1.../chapter". Computed once at deploy time.
-var basePath = strings.TrimPrefix(unsafe.CurrentRealm().PkgPath(), "gno.land")
+var basePath = strings.TrimPrefix(realmPkgPath, "gno.land")
+
+// realmPkgPath is this realm's full package path. The vote link carries it,
+// with the chain ID, so one hosted helper serves testnet and mainnet.
+var realmPkgPath = unsafe.CurrentRealm().PkgPath()
 
 // HelperURL is the hosted ballot helper. The election page links to it with
 // the organisation, election and candidate list in the query string, so a
@@ -417,7 +422,8 @@ func renderOffice(slug, officeSlug string) string {
 // is one "c" value of the form "<address>:<name>". Addresses never contain
 // a colon, so the helper splits at the first one.
 func helperLink(e *election) string {
-	q := "?org=" + queryEscape(e.orgSlug) + "&e=" + queryEscape(e.id)
+	q := "?net=" + queryEscape(runtime.ChainID()) + "&r=" + queryEscape(realmPkgPath) +
+		"&org=" + queryEscape(e.orgSlug) + "&e=" + queryEscape(e.id)
 	e.candidates.Iterate("", "", func(key string, v any) bool {
 		q += "&c=" + queryEscape(key+":"+v.(*candidate).name)
 		return false

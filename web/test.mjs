@@ -74,7 +74,12 @@ ok(C.useLinkNetwork('?net=gnoland-1&r=gno.land/r/g1attacker000000000000000000000
 ok(C.useLinkNetwork('?net=nope-1&r=' + C.CONFIG.realmPath) !== '', 'unknown network refused');
 ok(C.useLinkNetwork('?org=x') === '' && JSON.stringify(C.CONFIG) === before, 'no network in link keeps defaults');
 ok(C.useLinkNetwork('?net=gnoland-1&r=gno.land%2Fr%2Fg1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp%2Fchapter') === '' && C.CONFIG.chainId === 'gnoland-1' && C.CONFIG.remote === 'https://rpc.gno.land:443', 'mainnet link switches network');
-C.useLinkNetwork('?net=onyx-1&r=gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter');
+Object.assign(C.CONFIG, JSON.parse(before));
+
+// The printed gnokey command must have room for Reveal, the costliest
+// voter call (about 12.1M gas measured on gnodev).
+ok(Number(C.CONFIG.gasWanted) >= 15000000, 'gnokey command gas covers Reveal');
+ok(Number(C.CONFIG.gasFee.replace('ugnot', '')) * 1000 >= Number(C.CONFIG.gasWanted), 'gas fee meets 1 ugnot per 1000 gas');
 
 // Commands contain the values unquoted (all values are shell-safe by the rules above).
 const cmd = C.txCommand('Commit', ['namteco', '1', vector.commitments[0].commitment]);

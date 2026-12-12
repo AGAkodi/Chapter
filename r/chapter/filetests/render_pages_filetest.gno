@@ -167,7 +167,7 @@ func main(cur realm) {
 //
 // | Office | Current holder |
 // |---|---|
-// | [captain](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/office/captain) | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` |
+// | [captain](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/office/captain) | Ada (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`) |
 //
 // ## Elections
 //
@@ -181,7 +181,7 @@ func main(cur realm) {
 //
 // [Home](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter) / [Chess \[Club\] \<b\>](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club) / captain
 //
-// **Current holder:** `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`, since 2009-02-13 23:32:10 UTC ([election 2](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/e/2))
+// **Current holder:** Ada (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`), since 2009-02-13 23:32:10 UTC ([election 2](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/e/2))
 //
 // Other realms can read this with `OfficeHolder("chess-club", "captain")`.
 //
@@ -189,7 +189,7 @@ func main(cur realm) {
 //
 // | From | Holder | Election |
 // |---|---|---|
-// | 2009-02-13 23:32:10 UTC | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | [2](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/e/2) |
+// | 2009-02-13 23:32:10 UTC | Ada (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`) | [2](/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter:org/chess-club/e/2) |
 //
 // === ABOUT
 // # Limits and trust model
@@ -212,7 +212,8 @@ func main(cur realm) {
 // - Opened votes show a running tally, so voters can see partial results and may choose not to open their vote.
 // - Block time is approximate. Windows are only as precise as block time.
 // - Anyone with access to a voter's key can vote as that voter.
-// - Testnet demo only. The testnet may reset. Do not run official elections on it.
+// - The office holder is the winner of the most recently certified election for that office. A void or tied result leaves the previous holder in place.
+// - Chapter is new and has not had an independent security audit. Start with low-stakes elections.
 //
 // === UNKNOWN
 // # Page not found

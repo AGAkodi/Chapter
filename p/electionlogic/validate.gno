@@ -6,11 +6,10 @@ import (
 )
 
 const (
-	MinSlugLen      = 3
-	MaxSlugLen      = 32
-	MaxNameLen      = 64
-	MaxStatementLen = 280
-	MaxReasonLen    = 280
+	MinSlugLen   = 3
+	MaxSlugLen   = 32
+	MaxNameLen   = 64
+	MaxReasonLen = 280
 )
 
 var (
@@ -37,9 +36,9 @@ func ValidateSlug(s string) error {
 	return nil
 }
 
-// ValidateText checks a one-line, non-empty text of at most max characters.
-// Used for organisation names, candidate statements and cancel reasons.
-func ValidateText(s string, max int) error {
+// ValidateText checks a one-line, non-empty text of at most maxLen
+// characters. Used for organisation names, candidate names and cancel reasons.
+func ValidateText(s string, maxLen int) error {
 	if !utf8.ValidString(s) {
 		return ErrTextInvalid
 	}
@@ -47,7 +46,7 @@ func ValidateText(s string, max int) error {
 	if n == 0 {
 		return ErrTextEmpty
 	}
-	if n > max {
+	if n > maxLen {
 		return ErrTextTooLong
 	}
 	for i := 0; i < len(s); i++ {

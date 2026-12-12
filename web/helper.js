@@ -169,11 +169,14 @@
       showSendResult(false, 'Before you seal: download or write down your salt. Without it you cannot open your vote. Press Seal with Adena again when it is saved.');
       return;
     }
+    // Keep the function name: an account switch while Adena is open clears
+    // pending, and the result must still be shown.
+    var func = pending.func;
     $('send').disabled = true;
     $('send').textContent = 'Waiting for Adena...';
-    W.send(wallet.address, pending.func, pending.args).then(function (res) {
+    W.send(wallet.address, func, pending.args).then(function (res) {
       refreshSendBox();
-      showSendResult(res.ok, res.ok && pending.func === 'Commit'
+      showSendResult(res.ok, res.ok && func === 'Commit'
         ? res.text + ' Your vote is sealed. Come back during the reveal window and choose Open my vote.'
         : res.ok ? res.text + ' Your vote is open and counted.' : res.text);
     });
@@ -218,7 +221,6 @@
 
   $('wallet-connect').addEventListener('click', connectWallet);
   $('send').addEventListener('click', sendWithWallet);
-  $('download').addEventListener('click', function () { saltWarned = true; });
 
   $('tab-seal').addEventListener('click', function () { setMode('seal'); });
   $('tab-open').addEventListener('click', function () { setMode('open'); });
@@ -248,6 +250,7 @@
       a.download = 'chapter-salt-' + (v.org || 'org') + '-' + (v.eid || 'e') + '.txt';
       document.body.appendChild(a);
       a.click();
+      saltWarned = true; // the file exists, so the warning before sealing is not needed
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
     });
   });

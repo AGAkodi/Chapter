@@ -73,7 +73,7 @@ tx() {
       sleep 10
       continue
     fi
-    if [ $rc -ne 0 ] && [ -n "$dropped" ] && grep -qE 'already (a candidate|attested|on the roll|certified)|vote already opened|organisation already exists' <<<"$out"; then
+    if [ $rc -ne 0 ] && [ -n "$dropped" ] && [ -z "${EXPECTING_FAILURE:-}" ] && grep -qE 'already (a candidate|attested|on the roll|certified)|vote already opened|organisation already exists' <<<"$out"; then
       log "an earlier attempt went through"
       rc=0
     fi
@@ -123,6 +123,9 @@ call() {
 # The full output is kept in $OUT/NAME.txt for the demo video.
 expect_fail() {
   local name=$1 msg=$2; shift 2
+  # An "already ..." refusal is the answer we want here, so tx must not read
+  # it as proof that a dropped earlier attempt went through.
+  local EXPECTING_FAILURE=1
   mkdir -p "$OUT"
   if call "$@" >"$OUT/$name.txt" 2>&1; then
     die "$name: the call succeeded but should have failed"

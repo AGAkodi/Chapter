@@ -257,7 +257,8 @@ The limits section must say all of this:
 - The roll is only as honest as the officer. Chapter makes the officer's actions public. It cannot decide who should be on the roll.
 - Reveals expose a running tally, so voters can see partial results and may choose not to reveal.
 - Block time is approximate. Windows are only as precise as block time.
-- Testnet demo only. The testnet may reset. Do not run official elections on it.
+- New and not independently audited: start with low-stakes elections. The testnet deployment is a demo and the testnet may reset. (Changed 12 Dec 2026: the organisers now require a mainnet deployment, so the realm's own limits page no longer calls itself a testnet demo.)
+- The office holder is the winner of the most recently certified election for that office; a void or tied result leaves the previous holder.
 - Seeded wallets in the demo are test wallets, not real voters.
 
 Demo video (target 3 to 4 minutes):
@@ -322,7 +323,7 @@ Testing idioms [V unless marked]:
 - Set the caller: `testing.SetRealm(testing.NewUserRealm(addr))` [V: minisocial]. The `testing` package also lists `SkipHeights`, `SetOriginCaller`, `SetOriginSend`, `IssueCoins`, `NewCodeRealm` [V: gno-stdlibs].
 - `testing.SkipHeights(n)` advances the timestamp by 5 seconds per height, in tests only [V: gno-stdlibs]. `time.Now()` inside the code under test follows it [V: Spike A]. Check it in the Phase 0 spike. If it does not, build all time-dependent logic around an explicit `now` argument in the pure package and keep the realm layer a thin reader of `time.Now()`.
 - Example tests: `func ExampleRender()` with an `// Output:` comment. Do not name a helper `init()` [V: gno-testing].
-- Filetests: files ending `_filetest.gno` in a `filetests/` directory, with `PKGPATH`, `SEND` and `MAXALLOC` directives on top and `Output`, `Error`, `Realm`, `Events`, `Gas`, `Storage` blocks at the bottom. Run with `gno test -run "_filetest.gno" .`, update expectations with `gno test --update-golden-tests .` [V: gno-testing]. The docs say filetest behaviour is less stable than `gno test` [V], so keep the main logic coverage in `_test.gno` files.
+- Filetests: files ending `_filetest.gno` in a `filetests/` directory, with `PKGPATH`, `SEND` and `MAXALLOC` directives on top and `Output`, `Error`, `Realm`, `Events`, `Gas`, `Storage` blocks at the bottom. Run with `gno test ./...` from the realm directory (the `-run "_filetest.gno" .` form does not reach the `filetests/` folder, checked 10 Dec 2026), update expectations with `gno test --update-golden-tests ./...` [V: gno-testing]. The docs say filetest behaviour is less stable than `gno test` [V], so keep the main logic coverage in `_test.gno` files.
 - Output from `println` in an imported pure package cannot be checked with `// Output:` [V], so assert on return values.
 - Test cross-realm calls from a second test realm or a filetest with a different `PKGPATH`.
 

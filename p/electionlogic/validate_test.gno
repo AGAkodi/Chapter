@@ -29,7 +29,7 @@ func TestValidateSlug(t *testing.T) {
 
 func TestValidateText(t *testing.T) {
 	long := ""
-	for i := 0; i < MaxStatementLen; i++ {
+	for i := 0; i < MaxReasonLen; i++ {
 		long += "é" // 2 bytes, 1 character
 	}
 	cases := []struct {
@@ -46,7 +46,7 @@ func TestValidateText(t *testing.T) {
 		{"invalid utf8", string([]byte{0xff, 0xfe}), ErrTextInvalid},
 	}
 	for _, c := range cases {
-		if got := ValidateText(c.s, MaxStatementLen); got != c.want {
+		if got := ValidateText(c.s, MaxReasonLen); got != c.want {
 			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
 		}
 	}

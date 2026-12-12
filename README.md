@@ -124,7 +124,7 @@ node web/test.mjs              # browser helper against docs/test-vector.json
 scripts/e2e-local.sh           # full election on a local gnodev node, about 5 minutes
 ```
 
-Test status (7 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (55 tests plus 4 filetests); `node web/test.mjs` 80 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1.
+Test status (12 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (56 tests plus 4 filetests); `node web/test.mjs` 106 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1. A full audit of the code is in [docs/audit.md](docs/audit.md).
 
 ## Gas and storage
 
@@ -132,8 +132,8 @@ Measured with the `Gas` and `Storage` filetest directives in `r/chapter/filetest
 
 | Measure | Value |
 |---|---|
-| Storage for the whole 100-voter election | 332,648 bytes (about 33.3 GNOT of storage deposit at 100 ugnot per byte) |
-| Gas for the whole script | 489,297,669 |
+| Storage for the whole 100-voter election | 332,643 bytes (about 33.3 GNOT of storage deposit at 100 ugnot per byte) |
+| Gas for the whole script | 490,477,232 |
 
 Per call on a local gnodev node (6-voter election, gas price 1 ugnot per 1000 gas, so 10M gas costs 0.01 GNOT):
 
@@ -159,7 +159,9 @@ An earlier design kept separate trees for the roll, seals and reveals and used 6
 - Opening votes shows a running tally, so voters can see partial results and may choose not to open their vote. Unopened votes do not count.
 - A lost salt means the vote cannot be opened. The helper offers a download and warns about this.
 - Block time is approximate. Windows are only as precise as block time.
-- Testnet demo only. The testnet may reset. Do not run official elections on it.
+- New and not independently audited. Start with low-stakes elections. The Onyx testnet deployment is a demo and the testnet may reset.
+- The office holder is the winner of the most recently certified election for that office. A void or tied result leaves the previous holder in place, and two overlapping elections for one office are settled by whichever is certified last.
+- The quorum is fixed at creation, before the roll is known. A quorum larger than the roll can never be met, and the result is then a public Void.
 - The seeded demo election uses demo wallets, not real voters.
 - Candidate names are public and permanent on chain. Officers should use names the candidates agree to show.
 

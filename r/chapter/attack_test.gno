@@ -401,6 +401,13 @@ func TestOutcomeZeroReveals(cur realm, t *testing.T) {
 
 func TestOutcomeNoCandidates(cur realm, t *testing.T) {
 	f := newElection(cur, t, "out-nocand", 3, false, 1)
+	// The page must not point voters at a vote link that is not there.
+	skipTo(f.tt.VotingStart)
+	page := Render("org/out-nocand/e/" + f.id)
+	uassert.True(t, strings.Contains(page, "nothing to vote for"), "voting advice without candidates")
+	uassert.False(t, strings.Contains(page, "Vote in this election"), "no vote link without candidates")
+	skipTo(f.tt.VotingEnd)
+	uassert.True(t, strings.Contains(Render("org/out-nocand/e/"+f.id), "no votes to open"), "reveal advice without candidates")
 	skipTo(f.tt.RevealEnd)
 	testing.SetRealm(testing.NewUserRealm(f.voters[0]))
 	uassert.Equal(t, "Void", Certify(cross(cur), f.org, f.id))

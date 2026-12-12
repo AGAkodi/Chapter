@@ -424,7 +424,7 @@ func main(cur realm) {
 //
 // ## Result
 //
-// **Elected:** `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` with 2 of 2 opened votes.
+// **Elected:** Ada \*Obi\* | chair \& treasurer (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`) with 2 of 2 opened votes.
 //
 // - Sealed: 3, opened: 2, quorum: 2
 // - Certified: 2009-02-13 23:32:20 UTC
@@ -445,9 +445,9 @@ func main(cur realm) {
 //
 // | Voter | Sealed hash | Opened for |
 // |---|---|---|
-// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | `58af1ff718bcbba1539b0d31825bdb2c6a2d183bc79be4224f87c648b5d7fc40` | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` |
+// | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` | `58af1ff718bcbba1539b0d31825bdb2c6a2d183bc79be4224f87c648b5d7fc40` | Ada \*Obi\* \| chair \& treasurer (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`) |
 // | `g1vdu47h6lta047h6lta047h6lta047h6lpyh6he` | `a7a1879de7662d7c96d3b537ad15e7c9d5fd54768d4a4e07934c92bd84dd1f70` | not opened |
-// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | `4446e9c0089f440d94e78992697348f0d3d3d730361005d030bfbbb4c5335f94` | `g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6` |
+// | `g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg` | `4446e9c0089f440d94e78992697348f0d3d3d730361005d030bfbbb4c5335f94` | Ada \*Obi\* \| chair \& treasurer (`g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6`) |
 //
 // === ROLL
 // # Voter roll: election 1

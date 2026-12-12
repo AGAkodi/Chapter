@@ -133,7 +133,8 @@ func renderAbout() string {
 	b.WriteString("- Opened votes show a running tally, so voters can see partial results and may choose not to open their vote.\n")
 	b.WriteString("- Block time is approximate. Windows are only as precise as block time.\n")
 	b.WriteString("- Anyone with access to a voter's key can vote as that voter.\n")
-	b.WriteString("- Testnet demo only. The testnet may reset. Do not run official elections on it.\n")
+	b.WriteString("- The office holder is the winner of the most recently certified election for that office. A void or tied result leaves the previous holder in place.\n")
+	b.WriteString("- Chapter is new and has not had an independent security audit. Start with low-stakes elections.\n")
 	return b.String()
 }
 
@@ -163,7 +164,8 @@ func renderOrg(slug string) string {
 			off := v.(*office)
 			holder := "none yet"
 			if len(off.terms) > 0 {
-				holder = code(off.terms[len(off.terms)-1].holder.String())
+				t := off.terms[len(off.terms)-1]
+				holder = who(termName(slug, t), t.holder, true)
 			}
 			b.WriteString("| " + link(off.name, orgPath(slug)+"/office/"+off.name) + " | " + holder + " |\n")
 			return false
@@ -195,8 +197,14 @@ func phaseAdvice(e *election, ph el.Phase) string {
 	case el.PhaseGap:
 		return "Nomination is closed. Candidates can attest the roll hash. Voting opens soon."
 	case el.PhaseVoting:
+		if e.candidates.Size() == 0 {
+			return "Voting is open, but the officer added no candidates, so there is nothing to vote for."
+		}
 		return "Seal your vote now with the vote link below. Keep your salt: you need it to open your vote later."
 	case el.PhaseReveal:
+		if e.candidates.Size() == 0 {
+			return "No candidates were added, so there are no votes to open."
+		}
 		return "Open your vote now with the vote link below, the same candidate and your salt. A sealed vote that is not opened is not counted."
 	case el.PhaseClosed:
 		return "The reveal deadline has passed. Anyone can certify the result now."
@@ -321,11 +329,11 @@ func renderResult(e *election, ph el.Phase) string {
 	var b strings.Builder
 	switch r.status {
 	case el.StatusElected:
-		b.WriteString("**Elected:** " + code(r.winner.String()) + " with " + strconv.Itoa(r.topVotes) + " of " + strconv.Itoa(r.revealed) + " opened votes.\n\n")
+		b.WriteString("**Elected:** " + who(candidateName(e, r.winner), r.winner, false) + " with " + strconv.Itoa(r.topVotes) + " of " + strconv.Itoa(r.revealed) + " opened votes.\n\n")
 	case el.StatusTied:
 		names := make([]string, len(r.tied))
 		for i, a := range r.tied {
-			names[i] = code(a.String())
+			names[i] = who(candidateName(e, a), a, false)
 		}
 		b.WriteString("**Tied:** " + strings.Join(names, ", ") + " with " + strconv.Itoa(r.topVotes) + " votes each. Chapter does not break ties. The organisation must hold a new election.\n\n")
 	default:
@@ -382,7 +390,8 @@ func renderBallots(slug, id string) string {
 		}
 		choice := "not opened"
 		if bl.choice != "" {
-			choice = code(bl.choice)
+			a := address(bl.choice)
+			choice = who(candidateName(e, a), a, true)
 		}
 		b.WriteString("| " + code(key) + " | " + code(bl.commitment) + " | " + choice + " |\n")
 		return false
@@ -408,14 +417,46 @@ func renderOffice(slug, officeSlug string) string {
 		return b.String()
 	}
 	latest := off.terms[len(off.terms)-1]
-	b.WriteString("**Current holder:** " + code(latest.holder.String()) + ", since " + fmtTime(latest.from) + " (" + link("election "+latest.electionID, electionPath(slug, latest.electionID)) + ")\n\n")
+	b.WriteString("**Current holder:** " + who(termName(slug, latest), latest.holder, false) + ", since " + fmtTime(latest.from) + " (" + link("election "+latest.electionID, electionPath(slug, latest.electionID)) + ")\n\n")
 	b.WriteString("Other realms can read this with `OfficeHolder(\"" + slug + "\", \"" + off.name + "\")`.\n\n")
 	b.WriteString("## All terms\n\n| From | Holder | Election |\n|---|---|---|\n")
 	for i := len(off.terms) - 1; i >= 0; i-- {
 		t := off.terms[i]
-		b.WriteString("| " + fmtTime(t.from) + " | " + code(t.holder.String()) + " | " + link(t.electionID, electionPath(slug, t.electionID)) + " |\n")
+		b.WriteString("| " + fmtTime(t.from) + " | " + who(termName(slug, t), t.holder, true) + " | " + link(t.electionID, electionPath(slug, t.electionID)) + " |\n")
 	}
 	return b.String()
+}
+
+// candidateName returns the name the officer gave a candidate, or "" when the
+// address is not a candidate of e.
+func candidateName(e *election, a address) string {
+	v := e.candidates.Get(a.String())
+	if v == nil {
+		return ""
+	}
+	return v.(*candidate).name
+}
+
+// termName returns the name the holder of a term had as a candidate in the
+// election that elected them.
+func termName(slug string, t term) string {
+	e, ok := getElection(slug, t.electionID)
+	if !ok {
+		return ""
+	}
+	return candidateName(e, t.holder)
+}
+
+// who shows a candidate as "Name (`g1...`)", or the address alone when there
+// is no name. inTable escapes the name for a table cell.
+func who(name string, a address, inTable bool) string {
+	if name == "" {
+		return code(a.String())
+	}
+	if inTable {
+		return sanitize.TableCell(name) + " (" + code(a.String()) + ")"
+	}
+	return sanitize.InlineText(name) + " (" + code(a.String()) + ")"
 }
 
 // helperLink builds the ballot helper URL for one election. Each candidate

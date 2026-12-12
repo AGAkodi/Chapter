@@ -49,7 +49,7 @@ Editing the roll after it froze, voting by someone not on the roll, voting outsi
 
 **Honest limits**
 
-Votes are public after reveal and tied to addresses; Chapter does not provide ballot secrecy, and vote buying and coercion remain possible. Opening votes shows a running tally, and unopened votes do not count. A voter who loses the salt cannot open their vote. Block time is approximate, so deadlines are too. The officer decides who is on the roll. The demo election uses demo wallets, not real voters. Candidate names are public and permanent on chain. The full list is in the README.
+Votes are public after reveal and tied to addresses; Chapter does not provide ballot secrecy, and vote buying and coercion remain possible. Opening votes shows a running tally, and unopened votes do not count. A voter who loses the salt cannot open their vote. Block time is approximate, so deadlines are too. The officer decides who is on the roll. The demo election uses demo wallets, not real voters. Candidate names are public and permanent on chain. Chapter is new and has not had an independent security audit, so it suits low-stakes elections first. The full list is in the README.
 
 ## Tech stack
 

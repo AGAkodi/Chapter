@@ -11,7 +11,9 @@
 #   NS=<deployer g1 address> scripts/seed-testnet.sh run    # fund voters, run the election (about 20 min)
 #
 # Environment: CHAINID (onyx-1), REMOTE (Onyx RPC), VOTER_FUND (per voter),
-# GAS_FEE, GAS_WANTED, and the window lengths LEAD NOM GAP VOTE REVEAL.
+# GAS_FEE, GAS_WANTED, OFFICER_MIN (balance needed to start, in ugnot),
+# ORG_EXISTS=1 (reuse the demo organisation), REALM_SUFFIX (for example /v2),
+# and the window lengths LEAD NOM GAP VOTE REVEAL in seconds.
 
 cd "$(dirname "$0")/.."
 export CHAINID=${CHAINID:-onyx-1}
@@ -35,6 +37,13 @@ keys)
   echo "  gnokey maketx send -send 40000000ugnot -to $(key_addr $OFFICER) -gas-fee 20000ugnot -gas-wanted 2000000 -broadcast -chainid $CHAINID -remote $REMOTE <your-key>"
   ;;
 run)
+  # One election costs the officer about 4.5 GNOT of storage deposit and fees,
+  # plus the voter funding below. Stop early rather than run dry half way.
+  need=${OFFICER_MIN:-5000000}
+  have=$(balance "$(key_addr $OFFICER)")
+  if [ "$have" -lt "$need" ]; then
+    die "the demo officer has ${have}ugnot and needs at least ${need}ugnot; send it test GNOT (see: $0 keys)"
+  fi
   want=${VOTER_FUND%ugnot}
   for v in $VOTERS; do
     # Skip voters funded by an earlier, interrupted run.

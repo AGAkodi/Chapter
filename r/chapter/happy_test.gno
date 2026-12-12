@@ -83,6 +83,14 @@ func TestHappyPath(cur realm, t *testing.T) {
 	uassert.True(t, strings.Contains(page, "3 of 3 candidates have attested"), "attestations")
 	ballots := Render("org/happy-org/e/" + f.id + "/ballots")
 	uassert.True(t, strings.Contains(ballots, "not opened"), "unopened ballot listed")
+
+	// The winner is shown by name, with the address beside it, everywhere.
+	label := "Candidate " + b.String()[:10] + " (`" + b.String() + "`)"
+	uassert.True(t, strings.Contains(page, "**Elected:** "+label+" with 5 of 9"), "winner named in the result")
+	uassert.True(t, strings.Contains(ballots, "| "+label+" |"), "choice named on the ballots page")
+	office := Render("org/happy-org/office/chair")
+	uassert.True(t, strings.Contains(office, "**Current holder:** "+label), "holder named on the office page")
+	uassert.True(t, strings.Contains(Render("org/happy-org"), "| "+label+" |"), "holder named on the organisation page")
 }
 
 func TestCommitCanBeReplaced(cur realm, t *testing.T) {
@@ -141,7 +149,7 @@ func TestSecondElectionReplacesHolder(cur realm, t *testing.T) {
 	holder, _ := OfficeHolder(f.org, "chair")
 	uassert.Equal(t, f.voters[1], holder)
 	page := Render("org/terms-org/office/chair")
-	uassert.True(t, strings.Contains(page, "**Current holder:** `"+f.voters[1].String()+"`"), "current holder")
+	uassert.True(t, strings.Contains(page, "**Current holder:** Second chair (`"+f.voters[1].String()+"`)"), "current holder")
 	uassert.True(t, strings.Contains(page, f.voters[0].String()), "past term listed")
 }
 

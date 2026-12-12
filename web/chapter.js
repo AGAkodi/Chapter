@@ -10,8 +10,9 @@
     chainId: 'onyx-1',
     chainName: 'Gno.land Onyx testnet',
     remote: 'https://rpc.onyx.testnets.gno.land:443',
-    gasFee: '10000ugnot',
-    gasWanted: '10000000',
+    // Measured: Commit about 10.1M gas, Reveal about 12.1M. 20M leaves room.
+    gasFee: '20000ugnot',
+    gasWanted: '20000000',
   };
 
   // Networks and the Chapter realms the helper will send votes to. A vote
@@ -24,6 +25,7 @@
       realms: [
         'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter',
         'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2',
+        'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v3',
       ],
     },
     'gnoland-1': {

@@ -30,39 +30,39 @@ Severity: **High** means fix before mainnet or before submitting. **Medium** is 
 
 ### High
 
-**H1. The helper's gnokey command runs out of gas.** `web/chapter.js` sets `gasWanted: '10000000'`. Measured gas is 9.9M to 10.1M for Commit and 11.4M to 12.1M for Reveal. The printed Open command therefore fails with out of gas every time, and the Seal command can fail too. Voting through Adena is not affected, because Adena estimates gas itself. Fix: 20,000,000 gas wanted and a 20000ugnot fee, as the scripts already use.
+**H1. The helper's gnokey command runs out of gas.** `web/chapter.js` sets `gasWanted: '10000000'`. Measured gas is 9.9M to 10.1M for Commit and 11.4M to 12.1M for Reveal. The printed Open command therefore fails with out of gas every time, and the Seal command can fail too. Voting through Adena is not affected, because Adena estimates gas itself. Fix: 20,000,000 gas wanted and a 20000ugnot fee, as the scripts already use. **Status:** Fixed: 20,000,000 gas and 20000ugnot; a web test now guards the value.
 
-**H2. The realm calls itself a testnet demo.** The About page in `r/chapter/render.gno` and the README limits say "Testnet demo only. The testnet may reset. Do not run official elections on it." Deployed on mainnet, the realm would state this permanently. Fix: describe the network-independent limit (for example, that Chapter is new and unaudited) and keep the testnet sentence in the README only for the testnet deployment.
+**H2. The realm calls itself a testnet demo.** The About page in `r/chapter/render.gno` and the README limits say "Testnet demo only. The testnet may reset. Do not run official elections on it." Deployed on mainnet, the realm would state this permanently. Fix: describe the network-independent limit (for example, that Chapter is new and unaudited) and keep the testnet sentence in the README only for the testnet deployment. **Status:** Fixed: the About page lists network-independent limits; the README keeps the testnet note.
 
-**H3. Results name the winner by address only.** Candidates now have names, but the Result section ("Elected: `g1...`"), the tie list, the office page and the opened-ballots page show addresses only. A reader of a certified election cannot see who won without matching addresses by hand. The local end-to-end page shows it: "Elected: `g1wcp94...` with 4 of 6 opened votes", with "Demo candidate Ada" only in the table above. Fix: show the candidate name next to the address in those four places. Realm change.
+**H3. Results name the winner by address only.** Candidates now have names, but the Result section ("Elected: `g1...`"), the tie list, the office page and the opened-ballots page show addresses only. A reader of a certified election cannot see who won without matching addresses by hand. The local end-to-end page shows it: "Elected: `g1wcp94...` with 4 of 6 opened votes", with "Demo candidate Ada" only in the table above. Fix: show the candidate name next to the address in those four places. Realm change. **Status:** Fixed: result, tie list, office page, organisation page and ballots page show "Name (`g1...`)". Tested in `TestHappyPath`.
 
-**H4. Demo links point at an unfinished election.** The landing page, the helper footer, the README and `docs/submission.md` link to election 1 of the v2 realm and describe it as certified on 7 Dec with 8 of 12 votes. That text describes the first realm's demo. Election 1 on v2 stopped part way because the testnet RPC dropped connections. Fix: point every link at the certified v2 demo election and update the figures and date.
+**H4. Demo links point at an unfinished election.** The landing page, the helper footer, the README and `docs/submission.md` link to election 1 of the v2 realm and describe it as certified on 7 Dec with 8 of 12 votes. That text describes the first realm's demo. Election 1 on v2 stopped part way because the testnet RPC dropped connections. Fix: point every link at the certified v2 demo election and update the figures and date. **Status:** Fixed once the v2 demo seed run is certified (see the commit that updates the links).
 
 ### Medium
 
-**M1. A lost result message in the helper.** In `web/helper.js`, if the Adena account changes while a transaction waits for approval, `forgetWallet` sets `pending` to null. When Adena answers, `pending.func` throws, and the voter never sees whether the vote was sent. Fix: keep the function name in a local variable before sending.
+**M1. A lost result message in the helper.** In `web/helper.js`, if the Adena account changes while a transaction waits for approval, `forgetWallet` sets `pending` to null. When Adena answers, `pending.func` throws, and the voter never sees whether the vote was sent. Fix: keep the function name in a local variable before sending. **Status:** Fixed and checked in the browser with a stand-in wallet that switches account mid-send.
 
-**M2. The salt warning can be skipped.** `web/helper.js` has two click handlers on Download. The first marks the salt as saved even when the second refuses because there is no salt yet. A voter who presses Download too early then gets no "save your salt" warning before sealing. Fix: set the flag only after the file is made.
+**M2. The salt warning can be skipped.** `web/helper.js` has two click handlers on Download. The first marks the salt as saved even when the second refuses because there is no salt yet. A voter who presses Download too early then gets no "save your salt" warning before sealing. Fix: set the flag only after the file is made. **Status:** Fixed and checked in the browser.
 
-**M3. A false failure in the scripts after a dropped connection.** `scripts/lib.sh` now treats an "already ..." refusal after a dropped connection as proof that the first attempt went through. `expect_fail` relies on the same messages: the double-reveal check expects "vote already opened". If that check hits a dropped connection, the refusal counts as success and the run stops with "the call succeeded but should have failed". Fix: switch the rule off inside `expect_fail`.
+**M3. A false failure in the scripts after a dropped connection.** `scripts/lib.sh` now treats an "already ..." refusal after a dropped connection as proof that the first attempt went through. `expect_fail` relies on the same messages: the double-reveal check expects "vote already opened". If that check hits a dropped connection, the refusal counts as success and the run stops with "the call succeeded but should have failed". Fix: switch the rule off inside `expect_fail`. **Status:** Fixed: `expect_fail` sets `EXPECTING_FAILURE`, which turns the rule off.
 
-**M4. The seed script does not check the officer's balance.** `scripts/seed-testnet.sh` starts an election without checking that the demo officer can pay the storage deposits (about 4.5 GNOT). After interrupted runs, the officer ran dry part way through a new election. Fix: check the balance first and stop with a clear message.
+**M4. The seed script does not check the officer's balance.** `scripts/seed-testnet.sh` starts an election without checking that the demo officer can pay the storage deposits (about 4.5 GNOT). After interrupted runs, the officer ran dry part way through a new election. Fix: check the balance first and stop with a clear message. **Status:** Fixed: the seed stops early unless the officer holds `OFFICER_MIN` (default 5 GNOT).
 
 ### Low
 
-**L1. Office holder after overlapping elections.** `OfficeHolder` returns the most recently certified term, not the term from the most recent election. Two overlapping elections for one office could let the older one, certified later, become the holder. A Void or Tied result keeps the previous holder. Both follow the brief, but neither is written down for users. Fix: document it in the README limits.
+**L1. Office holder after overlapping elections.** `OfficeHolder` returns the most recently certified term, not the term from the most recent election. Two overlapping elections for one office could let the older one, certified later, become the holder. A Void or Tied result keeps the previous holder. Both follow the brief, but neither is written down for users. Fix: document it in the README limits. **Status:** Documented in the README limits and on the realm's About page.
 
-**L2. Quorum is not compared with the roll.** `CreateElection` accepts any quorum from 1 to 100,000, and the roll is filled later, so an officer can set a quorum the election can never reach. The result is a public Void, so no harm is hidden. Fix: document it, or check at the first freeze.
+**L2. Quorum is not compared with the roll.** `CreateElection` accepts any quorum from 1 to 100,000, and the roll is filled later, so an officer can set a quorum the election can never reach. The result is a public Void, so no harm is hidden. Fix: document it, or check at the first freeze. **Status:** Documented in the README limits.
 
-**L3. Advice mentions a missing link.** With no candidates, the Voting advice says "Seal your vote now with the vote link below", but no link is shown. Fix: change the advice when there are no candidates.
+**L3. Advice mentions a missing link.** With no candidates, the Voting advice says "Seal your vote now with the vote link below", but no link is shown. Fix: change the advice when there are no candidates. **Status:** Fixed: the advice says there is nothing to vote for; tested in `TestOutcomeNoCandidates`.
 
-**L4. Pure package style.** `ValidateText(s string, max int)` names a parameter `max`, which shadows a builtin (CLAUDE.md section 4). `MaxStatementLen` is unused and a comment still mentions candidate statements. Fix before the mainnet deploy, since mainnet gets a fresh copy. The Onyx copy keeps the old text.
+**L4. Pure package style.** `ValidateText(s string, max int)` names a parameter `max`, which shadows a builtin (CLAUDE.md section 4). `MaxStatementLen` is unused and a comment still mentions candidate statements. Fix before the mainnet deploy, since mainnet gets a fresh copy. The Onyx copy keeps the old text. **Status:** Fixed: parameter renamed `maxLen`, `MaxStatementLen` removed, comment corrected.
 
-**L5. Stale numbers in the README.** The test status line says 55 tests and 80 web checks (now 56 tests, 4 filetests and 104 web checks). The 100-voter figures moved to 489,905,015 gas and 332,632 bytes after the vote link gained the network fields.
+**L5. Stale numbers in the README.** The test status line says 55 tests and 80 web checks (now 56 tests, 4 filetests and 104 web checks). The 100-voter figures moved to 489,905,015 gas and 332,632 bytes after the vote link gained the network fields. **Status:** Fixed.
 
-**L6. A filetest command that runs nothing.** CLAUDE.md and brief.md give `gno test -run "_filetest.gno" .`, which does not reach the `filetests/` folder. The filetests run with `gno test ./...` from `r/chapter`.
+**L6. A filetest command that runs nothing.** CLAUDE.md and brief.md give `gno test -run "_filetest.gno" .`, which does not reach the `filetests/` folder. The filetests run with `gno test ./...` from `r/chapter`. **Status:** Fixed in CLAUDE.md and brief.md.
 
-**L7. Unfinished demo elections on v2.** Elections 1 to 4 of the v2 demo organisation stopped part way during testnet outages and will never be certified. That is honest, but a reader may wonder. Fix: one line in the README.
+**L7. Unfinished demo elections on v2.** Elections 1 to 4 of the v2 demo organisation stopped part way during testnet outages and will never be certified. That is honest, but a reader may wonder. Fix: one line in the README. **Status:** Documented in the README demo section.
 
 ## What was checked and holds
 
@@ -77,7 +77,11 @@ Severity: **High** means fix before mainnet or before submitting. **Medium** is 
 - **CI.** The Pages workflow runs the web tests, including the shared hash vector, before it publishes.
 - **Secrets.** `.gitignore` covers keys, keybases, mnemonics and `.env` files. Demo keys live outside the repo with empty passwords and their mnemonics are discarded unprinted.
 
-## Recommended order
+## Fix log (12 Dec 2026)
+
+All findings were fixed or documented on 12 Dec 2026 and every suite was rerun: `gno fmt` and `gno lint` clean, 18 pure tests, 38 realm tests and 4 filetests pass, `node web/test.mjs` 106 pass, and the local end-to-end passed. The realm and pure package fixes reach mainnet with its first deploy. The Onyx v2 realm keeps the earlier render code unless a `chapter/v3` is deployed.
+
+## Recommended order (as written before the fixes)
 
 1. H1, M1 and M2: helper fixes. They go live through GitHub Pages and need no redeploy.
 2. H2, H3, L3 and L4: realm and pure package fixes, before the mainnet deploy. Mainnet gets the fixed code at the plain `chapter` path. On Onyx they need a `chapter/v3` deploy, which is optional.

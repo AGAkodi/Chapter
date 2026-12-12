@@ -6,7 +6,7 @@
   // Set at deploy time by scripts/redeploy.sh. Values here are for the
   // Onyx testnet and must be checked again on deploy day.
   var CONFIG = {
-    realmPath: 'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter',
+    realmPath: 'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2',
     chainId: 'onyx-1',
     chainName: 'Gno.land Onyx testnet',
     remote: 'https://rpc.onyx.testnets.gno.land:443',

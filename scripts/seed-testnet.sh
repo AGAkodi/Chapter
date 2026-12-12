@@ -19,7 +19,7 @@ export REMOTE=${REMOTE:-https://rpc.onyx.testnets.gno.land:443}
 export KEYHOME=${KEYHOME:-$HOME/.chapter-keys-onyx}
 export OUT=${OUT:-./demo-output/onyx}
 : "${NS:?set NS to the deployer address that owns the realm}"
-export REALM="gno.land/r/$NS/chapter"
+export REALM="gno.land/r/$NS/chapter${REALM_SUFFIX:-}"
 source scripts/lib.sh
 source scripts/election.sh
 

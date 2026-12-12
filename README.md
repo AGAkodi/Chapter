@@ -12,7 +12,7 @@ Each election renders as a plain Markdown page in gnoweb that anyone can read, s
 
 ### Demo election on Onyx
 
-[Election 1 of "Chapter Demo Union"](https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/chapter-demo/e/1) ran on the testnet on 7 Dec 2026 with 12 demo wallets. These are demo wallets made by `scripts/seed-testnet.sh`, not real voters. Three candidates stood and all attested the roll hash. All 12 votes were sealed and opened, and the result was certified: Elected, 8 of 12. Five attacks were refused on the chain with their exact messages (roll edit after nomination, early reveal, wrong salt, double reveal, early certify). The outputs are in [docs/demo-onyx](docs/demo-onyx).
+[Election 5 of "Chapter Demo Union"](https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/chapter-demo/e/5) ran on the testnet (realm `chapter/v2`) on 12 Dec 2026 with 12 demo wallets. Elections 1 to 4 of the same organisation stopped part way during testnet RPC outages and were never certified. These are demo wallets made by `scripts/seed-testnet.sh`, not real voters. The officer added three named candidates and all attested the roll hash. All 12 votes were sealed and opened, and the result was certified: Elected, 8 of 12. Five attacks were refused on the chain with their exact messages (roll edit after nomination, early reveal, wrong salt, double reveal, early certify). The outputs are in [docs/demo-onyx](docs/demo-onyx).
 
 Chapter is an entry for the Gnome Tavern hackathon. It is not affiliated with Gno.land.
 

@@ -8,6 +8,7 @@ Each election renders as a plain Markdown page in gnoweb that anyone can read, s
 - Pure package: `gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic`
 - Live pages: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2
 - Ballot helper: https://agakodi.github.io/Chapter/helper.html (landing page: https://agakodi.github.io/Chapter/)
+- Run an election (for the election head): https://agakodi.github.io/Chapter/organise.html
 - Demo video: not published yet
 
 ### Demo election on Onyx
@@ -48,7 +49,9 @@ A sealed vote is `sha256("chapter/v1|<org>|<election id>|<voter address>|<candid
 
 ## Step by step
 
-The examples use gnokey. Replace `<rpc>` with `https://rpc.onyx.testnets.gno.land:443`, `<realm>` with the realm path above, and `<key>` with your key name. Run each call with `-simulate only` first to see the gas, as the [gas docs](https://docs.gno.land/resources/gas-fees) recommend.
+The election head can do steps 1 to 3 in the browser on the [Run an election](web/organise.html) page: connect Adena, create the election with its five times, paste the voters' addresses, add each candidate with a name, and copy the election link to share. Each step is one transaction that Adena shows before sending, and the page checks the same rules as the realm first. Like the helper it makes no network calls of its own.
+
+The examples below use gnokey. Replace `<rpc>` with `https://rpc.onyx.testnets.gno.land:443`, `<realm>` with the realm path above, and `<key>` with your key name. Run each call with `-simulate only` first to see the gas, as the [gas docs](https://docs.gno.land/resources/gas-fees) recommend.
 
 1. Officer creates the organisation and the election. Times are unix seconds of block time.
    ```sh
@@ -124,7 +127,7 @@ node web/test.mjs              # browser helper against docs/test-vector.json
 scripts/e2e-local.sh           # full election on a local gnodev node, about 5 minutes
 ```
 
-Test status (12 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (56 tests plus 4 filetests); `node web/test.mjs` 106 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1. A full audit of the code is in [docs/audit.md](docs/audit.md).
+Test status (12 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (56 tests plus 4 filetests); `node web/test.mjs` 124 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1. A full audit of the code is in [docs/audit.md](docs/audit.md).
 
 ## Gas and storage
 

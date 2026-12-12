@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chrome-extension: moz-extension:; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Run an election with Chapter</title>
+<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="footer.css?v=1">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="index.html">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#161616"/><path d="M2.5 7 12 13.5 21.5 7" stroke="#fafafa" stroke-width="1.6" fill="none"/><circle cx="12" cy="14.5" r="3.4" fill="#B4530A"/></svg>
+    <span>Chapter</span>
+  </a>
+  <a class="bar-link" href="helper.html">Ballot helper</a>
+</header>
+<main class="wrap">
+  <div class="brand">
+    <h1>Run an election</h1>
+    <p>For the election head. Create the election, list who may vote, add the candidates, then share one link.</p>
+  </div>
+
+  <section class="wallet" id="wallet" aria-label="Wallet">
+    <div class="wallet-text">
+      <strong id="wallet-title">Connect your wallet</strong>
+      <span class="hint" id="wallet-status">Checking for the Adena wallet</span>
+    </div>
+    <button type="button" id="wallet-connect">Connect Adena</button>
+  </section>
+
+  <ol class="steps" aria-label="Steps">
+    <li id="st-1" class="on">1 · Election</li>
+    <li id="st-2">2 · Voters</li>
+    <li id="st-3">3 · Candidates</li>
+    <li id="st-4">4 · Share</li>
+  </ol>
+
+  <p class="hint">The connected wallet becomes the election head (the officer). It cannot vote or stand in its own election. Every step is a transaction that Adena shows you before it is sent.</p>
+
+  <form id="f-org" class="card" novalidate>
+    <h2>Organisation</h2>
+    <div class="field"><label for="org">Organisation slug</label><input id="org" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example namteco"><span class="hint">3 to 32 lowercase letters, digits or -. It appears in every link.</span></div>
+    <details id="org-new">
+      <summary>This is a new organisation</summary>
+      <div class="field"><label for="org-name">Organisation name</label><input id="org-name" autocomplete="off" placeholder="for example NAMTECO Students' Association"></div>
+      <button type="submit" id="org-create">Create the organisation</button>
+    </details>
+    <p class="note" id="org-result" role="status" hidden></p>
+  </form>
+
+  <form id="f-el" class="card" novalidate>
+    <h2>1. Election</h2>
+    <div class="field"><label for="office">Office</label><input id="office" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example president"><span class="hint">The position being elected, as a slug: lowercase letters, digits or -.</span></div>
+    <div class="times">
+      <div class="field"><label for="t-nom">Nomination opens</label><input id="t-nom" type="datetime-local"></div>
+      <div class="field"><label for="t-nom-end">Nomination closes</label><input id="t-nom-end" type="datetime-local"></div>
+      <div class="field"><label for="t-vote">Voting opens</label><input id="t-vote" type="datetime-local"></div>
+      <div class="field"><label for="t-vote-end">Voting closes</label><input id="t-vote-end" type="datetime-local"></div>
+      <div class="field"><label for="t-reveal-end">Opening votes closes</label><input id="t-reveal-end" type="datetime-local"></div>
+    </div>
+    <span class="hint">Times are in your local time zone. They are fixed once the election is created. Add voters before nomination opens; add candidates while nomination is open.</span>
+    <div class="field"><label for="quorum">Quorum</label><input id="quorum" inputmode="numeric" value="1"><span class="hint">How many opened votes are needed for a result. Keep it at or below the number of voters.</span></div>
+    <button type="submit" class="primary" id="el-create" disabled>Create the election</button>
+    <p class="note" id="el-result" role="status" hidden></p>
+    <div class="field"><label for="eid">Election number</label><input id="eid" inputmode="numeric" autocomplete="off" placeholder="filled in after creating"><span class="hint">Shown on the organisation page. Type it here to continue an election you created earlier.</span></div>
+  </form>
+
+  <form id="f-voters" class="card" novalidate>
+    <h2>2. Voters</h2>
+    <div class="field"><label for="voters">Who may vote</label><textarea id="voters" spellcheck="false" placeholder="Paste the members' wallet addresses (g1...), one per line or in any text"></textarea><span class="hint" id="voters-count">No addresses yet.</span></div>
+    <button type="submit" class="primary" id="voters-add" disabled>Add these voters</button>
+    <p class="note" id="voters-result" role="status" hidden></p>
+  </form>
+
+  <form id="f-cand" class="card" novalidate>
+    <h2>3. Candidates</h2>
+    <p class="hint">Candidates must be on the voter list. Their names are public and permanent, so use names they agree to show.</p>
+    <div class="field"><label for="cand-addr">Candidate</label><select id="cand-addr"><option value="">Choose from the voters above</option></select><input id="cand-addr-typed" class="mono" aria-label="Or type the candidate address" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="or type a g1 address"></div>
+    <div class="field"><label for="cand-name">Name shown to voters</label><input id="cand-name" autocomplete="off" placeholder="for example Ada Obi"></div>
+    <button type="submit" class="primary" id="cand-add" disabled>Add this candidate</button>
+    <p class="note" id="cand-result" role="status" hidden></p>
+    <ul class="added" id="cand-list" aria-label="Candidates added"></ul>
+  </form>
+
+  <section class="card" id="share" aria-live="polite">
+    <h2>4. Share</h2>
+    <p class="hint" id="share-none">Create the election first. The links appear here.</p>
+    <div id="share-links" hidden>
+      <div class="field"><label for="link-page">Election page</label><input id="link-page" class="mono" readonly><span class="hint">Share this one. It always shows the candidates stored on the chain, the timetable and the result, and a <strong>Vote in this election</strong> link while voting is open.</span></div>
+      <button type="button" id="copy-page">Copy election page link</button>
+      <div class="field"><label for="link-ballot">Ballot link</label><input id="link-ballot" class="mono" readonly><span class="hint">Opens the ballot with the candidates added on this page. Use it once all candidates are added.</span></div>
+      <button type="button" id="copy-ballot">Copy ballot link</button>
+    </div>
+  </section>
+
+  <p id="error" class="note error" role="alert" hidden></p>
+  <p class="page-note">This page makes no network calls and stores nothing. Adena signs and sends each transaction. Voting runs on <span id="net-name">the Gno.land Onyx testnet</span>.</p>
+</main>
+<footer class="site-foot">
+  <div class="sf-card">
+    <div class="sf-bottom">
+      <span>© 2026 Chapter. Built for the Gnome Tavern hackathon. Not affiliated with Gno.land.</span>
+      <span><a href="index.html">Home</a> · <a href="helper.html">Ballot helper</a> · <a href="https://github.com/AGAkodi/Chapter">Code</a></span>
+    </div>
+  </div>
+</footer>
+<script src="chapter.js?v=8"></script>
+<script src="wallet.js?v=6"></script>
+<script src="organise.js?v=2"></script>
+</body>
+</html>

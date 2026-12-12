@@ -10,6 +10,7 @@
     chainId: 'onyx-1',
     chainName: 'Gno.land Onyx testnet',
     remote: 'https://rpc.onyx.testnets.gno.land:443',
+    gnoweb: 'https://onyx.testnets.gno.land',
     // Measured: Commit about 10.1M gas, Reveal about 12.1M. 20M leaves room.
     gasFee: '20000ugnot',
     gasWanted: '20000000',
@@ -22,6 +23,7 @@
     'onyx-1': {
       chainName: 'Gno.land Onyx testnet',
       remote: 'https://rpc.onyx.testnets.gno.land:443',
+      gnoweb: 'https://onyx.testnets.gno.land',
       realms: [
         'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter',
         'gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2',
@@ -31,6 +33,7 @@
     'gnoland-1': {
       chainName: 'Gno.land',
       remote: 'https://rpc.gno.land:443',
+      gnoweb: 'https://gno.land',
       realms: ['gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter'],
     },
   };
@@ -50,6 +53,7 @@
     CONFIG.chainId = net;
     CONFIG.chainName = n.chainName;
     CONFIG.remote = n.remote;
+    CONFIG.gnoweb = n.gnoweb;
     CONFIG.realmPath = realm;
     return '';
   }
@@ -188,12 +192,106 @@
     return out;
   }
 
+  // ---- Organiser page ----
+
+  var HELPER_URL = 'https://agakodi.github.io/Chapter/helper.html';
+  var MAX_ADDRESSES_PER_CALL = 100; // r/chapter MaxAddressesPerCall
+
+  // Same rules as electionlogic.ValidateTimetable, with the same order, so the
+  // page refuses what the realm would refuse before the wallet is opened.
+  // Times are unix seconds.
+  function timetableError(tt, now) {
+    if (!(tt.nomStart > now)) return 'Nomination must start in the future.';
+    if (!(tt.nomEnd > tt.nomStart)) return 'Nomination must end after it starts.';
+    if (!(tt.voteStart >= tt.nomEnd)) return 'Voting cannot start before nomination ends.';
+    if (!(tt.voteEnd > tt.voteStart)) return 'Voting must end after it starts.';
+    if (!(tt.revealEnd > tt.voteEnd)) return 'The reveal window must end after voting ends.';
+    return '';
+  }
+
+  // Same rule as electionlogic.ValidateText with MaxNameLen 64.
+  function nameError(name, label) {
+    var n = Array.from(name).length;
+    if (n === 0) return label + ' cannot be empty.';
+    if (n > 64) return label + ' can be at most 64 characters.';
+    if (/[\r\n]/.test(name)) return label + ' must be on one line.';
+    return '';
+  }
+
+  // voterList reads every g1 address from pasted text. The officer's own
+  // address is left out and reported, because the realm refuses it.
+  function voterList(text, officer) {
+    var all = findAddresses(text);
+    var out = all.filter(function (a) { return a !== officer; });
+    return { addresses: out, officerRemoved: out.length !== all.length };
+  }
+
+  function batches(list, size) {
+    size = size || MAX_ADDRESSES_PER_CALL;
+    var out = [];
+    for (var i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+    return out;
+  }
+
+  // queryEscape matches the realm's queryEscape byte for byte: everything
+  // outside A-Z a-z 0-9 - _ . ~ is percent-encoded with upper-case hex.
+  function queryEscape(s) {
+    var bytes = new TextEncoder().encode(s);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      var c = bytes[i];
+      var ch = String.fromCharCode(c);
+      if (/[A-Za-z0-9._~-]/.test(ch)) out += ch;
+      else out += '%' + (c < 16 ? '0' : '') + c.toString(16).toUpperCase();
+    }
+    return out;
+  }
+
+  // shareLinks returns the election page on gnoweb (it always shows the
+  // candidates stored on chain and, during voting, the vote link) and a
+  // direct ballot link built the same way the realm builds it.
+  function shareLinks(org, electionID, candidates) {
+    var page = CONFIG.gnoweb + CONFIG.realmPath.replace(/^gno\.land/, '') + ':org/' + org + '/e/' + electionID;
+    var q = '?net=' + queryEscape(CONFIG.chainId) + '&r=' + queryEscape(CONFIG.realmPath) +
+      '&org=' + queryEscape(org) + '&e=' + queryEscape(String(electionID));
+    candidates.slice().sort(function (a, b) { return a.address < b.address ? -1 : a.address > b.address ? 1 : 0; })
+      .forEach(function (c) { q += '&c=' + queryEscape(c.address + ':' + c.name); });
+    return { electionPage: page, ballot: HELPER_URL + q };
+  }
+
+  // returnedID looks for the string the realm returns from CreateElection,
+  // printed as ("3" string), in whatever the wallet passes back. '' if absent.
+  function returnedID(res) {
+    var seen = [];
+    (function walk(v, depth) {
+      if (depth > 4 || v == null) return;
+      if (typeof v === 'string') {
+        seen.push(v);
+        try { if (/^[A-Za-z0-9+/=]{8,}$/.test(v)) seen.push(atobSafe(v)); } catch (e) { /* not base64 */ }
+        return;
+      }
+      if (typeof v === 'object') Object.keys(v).forEach(function (k) { walk(v[k], depth + 1); });
+    })(res, 0);
+    for (var i = 0; i < seen.length; i++) {
+      var m = seen[i].match(/\("([1-9][0-9]{0,18})" string\)/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+
+  function atobSafe(b64) {
+    if (typeof root.atob === 'function') return root.atob(b64);
+    return Buffer.from(b64, 'base64').toString('binary');
+  }
+
   var api = {
     CONFIG: CONFIG, canonical: canonical, commitment: commitment, rollHash: rollHash,
     sha256Hex: sha256Hex, newSalt: newSalt, saltError: saltError, slugError: slugError,
     electionIDError: electionIDError, isAddress: isAddress, addressError: addressError,
     txCommand: txCommand, findAddresses: findAddresses, parseCandidates: parseCandidates,
     NETWORKS: NETWORKS, useLinkNetwork: useLinkNetwork,
+    timetableError: timetableError, nameError: nameError, voterList: voterList, batches: batches,
+    queryEscape: queryEscape, shareLinks: shareLinks, returnedID: returnedID,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Chapter = api;

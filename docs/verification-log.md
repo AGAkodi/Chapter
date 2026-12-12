@@ -160,3 +160,11 @@ Primary sources: https://docs.gno.land/ and the gnolang/gno repository at tag `v
 - Checks: `gno fmt -diff` and `gno lint` clean; 18 pure tests, 38 realm tests and 4 filetests pass; `node web/test.mjs` 106 pass; `scripts/e2e-local.sh` passed and its page shows "Elected: Demo candidate Ada \(v1\) (`g1wcp94...`)". In the browser, with a stand-in for `window.adena` that switches account before answering, the send result still showed and no script error was raised.
 - 100-voter filetest after the fixes: 490,477,232 gas and 332,643 bytes.
 - Bash check: a `local` variable set in `expect_fail` is visible to `tx` inside `$( )` and does not leak after the function returns.
+
+## 12 Dec 2026: organiser page (web/organise.html)
+
+- Question: can the election head run setup in the browser without gnokey, while the voter roll stays?
+- How tested: `node web/test.mjs` (124 pass). New checks: timetable rules in the same order as `electionlogic.ValidateTimetable`, name rules as `ValidateText` (64 characters, one line, counted in characters), voter batches of 100 (`MaxAddressesPerCall`), and the organiser's ballot link equal byte for byte to the realm's vote link in the render_phases golden output. Browser run at localhost:8090 with a stand-in `window.adena`: CreateElection, AddVoters (officer's own address left out), two AddCandidate calls, duplicate name and officer-as-candidate refused before Adena opens, share links built, no JS errors, no sideways scroll at 375px.
+- Result: works against the current v2 realm; no realm change or redeploy needed.
+- Not verified: whether real Adena passes the call's return value back in `DoContract`'s answer. The page reads the election number from it when present (`("4" string)`), otherwise it asks the election head to type the number from the organisation page.
+- Source: Adena DoContract response as used in web/wallet.js; r/chapter MaxAddressesPerCall.

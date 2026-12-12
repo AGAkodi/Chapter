@@ -110,5 +110,40 @@ ok(W.describeResult({ type: 'WALLET_LOCKED' }).text.includes('locked'), 'adena l
 ok(W.describeResult({ type: 'SOMETHING_NEW', message: 'odd' }).text.includes('odd'), 'adena unknown type');
 ok(W.shortAddress(voter) === 'g1jg8mtu...fvsqf5', 'short address');
 
+// ---- Organiser page logic ----
+const now = 1_800_000_000;
+const tt = { nomStart: now + 60, nomEnd: now + 120, voteStart: now + 120, voteEnd: now + 180, revealEnd: now + 240 };
+ok(C.timetableError(tt, now) === '', 'valid timetable (voting may start as nomination ends)');
+ok(C.timetableError({ ...tt, nomStart: now }, now).includes('future'), 'nomination start must be after now');
+ok(C.timetableError({ ...tt, nomEnd: tt.nomStart }, now).includes('end after'), 'nomination needs length');
+ok(C.timetableError({ ...tt, voteStart: tt.nomEnd - 1 }, now).includes('before nomination ends'), 'voting after nomination');
+ok(C.timetableError({ ...tt, voteEnd: tt.voteStart }, now).includes('Voting must end'), 'voting needs length');
+ok(C.timetableError({ ...tt, revealEnd: tt.voteEnd }, now).includes('reveal'), 'reveal window cannot be empty');
+ok(C.timetableError({ ...tt, nomStart: NaN }, now) !== '', 'missing time refused');
+
+ok(C.nameError('Ada Obi', 'Name') === '', 'name ok');
+ok(C.nameError('', 'Name').includes('empty') && C.nameError('x'.repeat(65), 'Name').includes('64') && C.nameError('a\nb', 'Name').includes('one line'), 'name rules match ValidateText');
+ok(C.nameError('é'.repeat(64), 'Name') === '', 'name length counts characters, not bytes');
+
+const a1 = 'g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6', a2 = 'g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg';
+const vl = C.voterList(`${a1}\n${a2}, ${a1}\n${voter}`, voter);
+ok(vl.addresses.length === 2 && vl.officerRemoved, 'voter list dedupes and leaves out the officer');
+ok(C.batches(Array.from({ length: 250 }, (_, i) => i)).map(b => b.length).join() === '100,100,50', 'voters sent in batches of 100');
+
+// The organiser's ballot link must equal the realm's own vote link. With the
+// filetest's empty chain ID and placeholder realm, it must match byte for byte.
+const saved = JSON.stringify(C.CONFIG);
+Object.assign(C.CONFIG, { chainId: '', realmPath: 'gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter' });
+const golden = 'https://agakodi.github.io/Chapter/helper.html?net=&r=gno.land%2Fr%2Fg1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5%2Fchapter&org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze';
+const links = C.shareLinks('namteco', '1', [{ address: a2, name: 'Ben Eze' }, { address: a1, name: 'Ada *Obi* | chair & treasurer' }]);
+ok(links.ballot === golden, 'organiser ballot link equals the realm vote link (render_phases golden)');
+Object.assign(C.CONFIG, JSON.parse(saved));
+ok(C.shareLinks('club', '3', []).electionPage === 'https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/club/e/3', 'election page link on gnoweb');
+ok(C.queryEscape('é') === '%C3%A9', 'non-ASCII names percent-encoded as UTF-8 bytes');
+
+ok(C.returnedID({ type: 'TRANSACTION_SUCCESS', data: { hash: 'x', data: Buffer.from('("7" string)\n\n').toString('base64') } }) === '7', 'election number from base64 return data');
+ok(C.returnedID({ data: { result: '("12" string)' } }) === '12', 'election number from plain return data');
+ok(C.returnedID({ data: { hash: 'abc' } }) === '', 'no number when the wallet returns none');
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -16,6 +16,7 @@ Election rules for small organisations, enforced by a Gno.land realm: fixed time
 - Live realm on Onyx testnet: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2
 - Certified demo election: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/chapter-demo/e/5
 - Ballot helper and site: https://agakodi.github.io/Chapter/
+- Run an election (election head page): https://agakodi.github.io/Chapter/organise.html
 - Demo video: (add when uploaded)
 
 ## Details
@@ -32,7 +33,7 @@ Chapter runs elections for small organisations such as student unions, departmen
 
 1. A founder creates the organisation and an election with a fixed timetable: roll editing, nomination, voting, reveal. The dates cannot be changed later.
 2. The officer adds voters. The roll freezes when nomination opens, and its hash is shown on the election page.
-3. The officer adds candidates from the roll, each with a name. Candidates attest that they checked the roll hash.
+3. The officer adds candidates from the roll, each with a name. Candidates attest that they checked the roll hash. The officer can do steps 1 to 3 on the Run an election page with the Adena wallet, then share the election link.
 4. Voters seal their vote: they send only a hash of their choice and a secret salt. The ballot helper builds the hash in the browser and the Adena wallet signs it. Voters pick a candidate by name from the election page's vote link, so nobody copies an address.
 5. In the reveal phase voters open their vote with the salt. The realm checks it against the sealed hash.
 6. Anyone can certify the count once reveal closes. The result is stored, and other realms can import `OfficeHolder` to check who holds the office.

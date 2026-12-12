@@ -157,11 +157,16 @@
     });
   }
 
-  // Sign and broadcast one realm call. Resolves with describeResult's object.
+  // Sign and broadcast one realm call. Resolves with describeResult's object,
+  // plus the wallet's raw answer as `raw` (it can carry the call's return value).
   function send(caller, func, args) {
     var w = adena();
     if (!w) return Promise.resolve({ ok: false, text: 'Adena is not installed.' });
-    return w.DoContract(buildCallRequest(caller, func, args)).then(describeResult, function (err) {
+    return w.DoContract(buildCallRequest(caller, func, args)).then(function (res) {
+      var out = describeResult(res);
+      out.raw = res;
+      return out;
+    }, function (err) {
       return { ok: false, text: 'Adena could not send it: ' + ((err && err.message) || err) + '.' };
     });
   }

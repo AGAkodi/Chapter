@@ -46,22 +46,36 @@ key_addr() {
 }
 
 # tx KEY SUBCOMMAND ARGS...: sign with a $KEYHOME key and broadcast.
-# A dropped connection during the simulation step is retried: nothing was
-# broadcast yet, so a retry cannot apply the transaction twice. Any other
-# failure is returned as it is.
+# The testnet RPC drops connections now and then. A dropped connection is
+# retried. If it dropped after the broadcast, the first attempt may have been
+# applied, so a retry refused with one of the realm's "already" messages
+# counts as success. Every Chapter call is safe to repeat in this way: a
+# repeated Commit sends the same commitment again.
 tx() {
   local key=$1; shift
-  local out rc try
-  for try in 1 2 3 4 5; do
+  local out rc try dropped=
+  for try in 1 2 3 4 5 6; do
     rc=0
     out=$(printf '\n' | gnokey maketx "$@" \
       -gas-fee "$GAS_FEE" -gas-wanted "$GAS_WANTED" \
       -broadcast -chainid "$CHAINID" -remote "$REMOTE" \
       -insecure-password-stdin -home "$KEYHOME" "$key" 2>&1) || rc=$?
-    if [ $rc -ne 0 ] && grep -q 'unable to send request' <<<"$out" && grep -q 'simulate tx' <<<"$out"; then
-      log "connection dropped before broadcast, retrying ($try)"
+    if [ $rc -ne 0 ] && grep -qE 'unable to send request|context deadline exceeded|50[234]' <<<"$out"; then
+      dropped=1
+      log "connection dropped, retrying ($try)"
       sleep $((try * 5))
       continue
+    fi
+    # After a drop, the first attempt may still be waiting in the mempool, so
+    # this attempt reused its sequence number. Wait for it and try again.
+    if [ $rc -ne 0 ] && [ -n "$dropped" ] && grep -q 'signature verification failed' <<<"$out"; then
+      log "earlier attempt still pending, waiting ($try)"
+      sleep 10
+      continue
+    fi
+    if [ $rc -ne 0 ] && [ -n "$dropped" ] && grep -qE 'already (a candidate|attested|on the roll|certified)|vote already opened|organisation already exists' <<<"$out"; then
+      log "an earlier attempt went through"
+      rc=0
     fi
     break
   done
@@ -93,6 +107,7 @@ call() {
   local out rc=0
   out=$(tx "$key" call -pkgpath "$REALM" -func "$fn" "${a[@]}" 2>&1) || rc=$?
   printf '%s\n' "$out"
+  [ $rc -eq 0 ] || printf '== %s failed:\n%s\n' "$fn" "$out" >&2
   if [ $rc -eq 0 ]; then
     # Keep gas used and storage delta per call for the README table.
     local gas bytes

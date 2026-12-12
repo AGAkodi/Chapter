@@ -24,8 +24,12 @@ run_election() {
     [ -n "${ADDR[$v]}" ] || die "no address for key $v"
   done
 
-  log "CreateOrg $ORG"
-  call "$OFFICER" CreateOrg "$ORG" "$ORG_NAME" >/dev/null
+  if [ -n "${ORG_EXISTS:-}" ]; then
+    log "using existing organisation $ORG"
+  else
+    log "CreateOrg $ORG"
+    call "$OFFICER" CreateOrg "$ORG" "$ORG_NAME" >/dev/null
+  fi
 
   local now ns ne vs ve re
   now=$(block_time)

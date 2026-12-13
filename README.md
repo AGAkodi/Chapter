@@ -105,13 +105,13 @@ p/electionlogic  (pure package: timetable, phases, seal hash, roll hash, outcome
 | `web/` | Static site on GitHub Pages: landing page, ballot helper, Run an election page, `test.mjs` |
 | `scripts/` | Local end-to-end run, testnet seeding, redeploy, icon generation |
 | `docs/` | Deploy guide, verification log, audit, test vector, phase diagram, testnet demo outputs, submission text, demo video script |
-| `brief.md`, `todo.md`, `CLAUDE.md` | The design brief, the build plan, and the rules the coding agent followed. The audit and verification log refer to them |
+| `CLAUDE.md` | The rules the coding agent followed |
 
 ## Rules and the tests that prove them
 
 Tests are in `r/chapter/*_test.gno` and `p/electionlogic/*_test.gno`. Each attack test asserts the exact panic message.
 
-| Rule (brief section 7) | Tests |
+| Rule | Tests |
 |---|---|
 | 1. Timetable validated and fixed | `TestValidateTimetable`, `TestPhaseAtBoundaries`, `TestPhaseAtGap`, `TestAttackTimetableChange` |
 | 2. Roll edited only in Draft by the officer, then frozen and hashed | `TestAttackRollEditAfterNominationStart`, `TestAttackRollEditByNonOfficer`, `TestFreezeRollByAnyone`, `TestRemoveVoterInDraft`, `TestRollHashVector` |

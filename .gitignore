@@ -26,3 +26,7 @@ demo-output/
 
 # Demo video project: large media and catalog music, kept out of the repo
 video/
+
+# Working notes kept locally, not published
+brief.md
+todo.md

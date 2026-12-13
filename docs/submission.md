@@ -17,7 +17,7 @@ Election rules for small organisations, enforced by a Gno.land realm: fixed time
 - Certified demo election: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/chapter-demo/e/5
 - Ballot helper and site: https://agakodi.github.io/Chapter/
 - Run an election (election head page): https://agakodi.github.io/Chapter/organise.html
-- Demo video: (add when uploaded)
+- Demo video: https://youtu.be/DPdYIxg0TGY
 
 ## Details
 

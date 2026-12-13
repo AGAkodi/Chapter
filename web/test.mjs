@@ -134,7 +134,7 @@ ok(C.batches(Array.from({ length: 250 }, (_, i) => i)).map(b => b.length).join()
 // filetest's empty chain ID and placeholder realm, it must match byte for byte.
 const saved = JSON.stringify(C.CONFIG);
 Object.assign(C.CONFIG, { chainId: '', realmPath: 'gno.land/r/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5/chapter' });
-const golden = 'https://agakodi.github.io/Chapter/helper.html?net=&r=gno.land%2Fr%2Fg1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5%2Fchapter&org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze';
+const golden = 'https://chapter-gnome.vercel.app/helper.html?net=&r=gno.land%2Fr%2Fg1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5%2Fchapter&org=namteco&e=1&c=g1v9jxzh6lta047h6lta047h6lta047h6l6e3au6%3AAda%20%2AObi%2A%20%7C%20chair%20%26%20treasurer&c=g1vfjkuh6lta047h6lta047h6lta047h6lqmsqmg%3ABen%20Eze';
 const links = C.shareLinks('namteco', '1', [{ address: a2, name: 'Ben Eze' }, { address: a1, name: 'Ada *Obi* | chair & treasurer' }]);
 ok(links.ballot === golden, 'organiser ballot link equals the realm vote link (render_phases golden)');
 Object.assign(C.CONFIG, JSON.parse(saved));

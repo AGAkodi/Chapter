@@ -65,4 +65,4 @@ func main(cur realm) {
 // gno.land/r/test/load: 0
 
 // Gas:
-// 490477232
+// 490476608

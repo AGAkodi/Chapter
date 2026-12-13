@@ -194,7 +194,7 @@
 
   // ---- Organiser page ----
 
-  var HELPER_URL = 'https://agakodi.github.io/Chapter/helper.html';
+  var HELPER_URL = 'https://chapter-gnome.vercel.app/helper.html';
   var MAX_ADDRESSES_PER_CALL = 100; // r/chapter MaxAddressesPerCall
 
   // Same rules as electionlogic.ValidateTimetable, with the same order, so the

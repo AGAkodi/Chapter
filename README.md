@@ -149,7 +149,7 @@ Measured with the `Gas` and `Storage` filetest directives in `r/chapter/filetest
 | Measure | Value |
 |---|---|
 | Storage for the whole 100-voter election | 332,643 bytes (about 33.3 GNOT of storage deposit at 100 ugnot per byte) |
-| Gas for the whole script | 490,477,232 |
+| Gas for the whole script | 490,476,608 |
 
 Per call on a local gnodev node (6-voter election, gas price 1 ugnot per 1000 gas, so 10M gas costs 0.01 GNOT):
 

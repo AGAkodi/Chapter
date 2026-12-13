@@ -25,7 +25,7 @@ var realmPkgPath = unsafe.CurrentRealm().PkgPath()
 // HelperURL is the hosted ballot helper. The election page links to it with
 // the organisation, election and candidate list in the query string, so a
 // voter picks a name instead of copying an address.
-const HelperURL = "https://agakodi.github.io/Chapter/helper.html"
+const HelperURL = "https://chapter-gnome.vercel.app/helper.html"
 
 // Render routes:
 //

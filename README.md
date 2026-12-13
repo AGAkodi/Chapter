@@ -80,9 +80,11 @@ Other realms can import the realm and call `OfficeHolder(org, office)`, `IsOnRol
 ## Architecture
 
 ```
-web/helper.html  (browser, no network calls)
-   | prints the gnokey command, keeps the salt
-   v
+web/organise.html (election head)    web/helper.html (voters)
+   | create, roll, candidates          | seal and open a vote, keeps the salt
+   +---------------+-------------------+
+                   | Adena signs (or the printed gnokey command)
+                   v
 r/chapter  (realm: state, access control, events, Render pages, getters)
    | calls pure functions
    v
@@ -93,6 +95,17 @@ p/electionlogic  (pure package: timetable, phases, seal hash, roll hash, outcome
 - `r/chapter` keeps all state in unexported `avl.Tree` values, one `ballot` record per voter. Every state-changing function takes `cur realm`, authorises with `cur.Previous().Address()`, panics on any rule violation (a panic reverts the whole transaction), and emits an event. Ballot actions also require `cur.Previous().IsUser()`, so another realm cannot vote on a user's behalf.
 - Tallies are counted on each reveal, so `Certify` costs the same for 10 voters or 1,000.
 - `web/` is plain HTML, CSS and JavaScript. `web/wallet.js` talks to the Adena extension (`window.adena`), which voters must connect before they can vote; Adena signs and broadcasts, the page itself makes no network calls. It hashes with `crypto.subtle` and makes salts with `crypto.getRandomValues`. `node web/test.mjs` checks it against the same test vector as the Gno tests.
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `p/electionlogic/` | Pure package: timetable, phases, seal and roll hashes, outcome, validation, with tests |
+| `r/chapter/` | Realm: state, access control, events, Render pages, getters, unit and attack tests; `filetests/` for pages, gas and storage |
+| `web/` | Static site on GitHub Pages: landing page, ballot helper, Run an election page, `test.mjs` |
+| `scripts/` | Local end-to-end run, testnet seeding, redeploy, icon generation |
+| `docs/` | Deploy guide, verification log, audit, test vector, phase diagram, testnet demo outputs, submission text, demo video script |
+| `brief.md`, `todo.md`, `CLAUDE.md` | The design brief, the build plan, and the rules the coding agent followed. The audit and verification log refer to them |
 
 ## Rules and the tests that prove them
 
@@ -127,7 +140,7 @@ node web/test.mjs              # browser helper against docs/test-vector.json
 scripts/e2e-local.sh           # full election on a local gnodev node, about 5 minutes
 ```
 
-Test status (12 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (56 tests plus 4 filetests); `node web/test.mjs` 124 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1. A full audit of the code is in [docs/audit.md](docs/audit.md).
+Test status (13 Dec 2026): `gno fmt` and `gno lint` clean; `gno test ./...` passes for both packages (56 tests plus 4 filetests); `node web/test.mjs` 124 passed; `scripts/e2e-local.sh` passed on gnodev v1.8.1, with all five attacks refused. A full audit of the code is in [docs/audit.md](docs/audit.md).
 
 ## Gas and storage
 

@@ -7,8 +7,8 @@ Each election renders as a plain Markdown page in gnoweb that anyone can read, s
 - Realm: `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2` (Onyx testnet, `onyx-1`; the first version, without named candidates, stays at `chapter`). Deploy steps: [docs/deploy.md](docs/deploy.md)
 - Pure package: `gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic`
 - Live pages: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2
-- Ballot helper: https://agakodi.github.io/Chapter/helper.html (landing page: https://agakodi.github.io/Chapter/)
-- Run an election (for the election head): https://agakodi.github.io/Chapter/organise.html
+- Ballot helper: https://chapter-gnome.vercel.app/helper.html (landing page: https://chapter-gnome.vercel.app/)
+- Run an election (for the election head): https://chapter-gnome.vercel.app/organise.html
 - Demo video: https://youtu.be/DPdYIxg0TGY
 
 ### Demo election on Onyx

@@ -30,3 +30,6 @@ video/
 # Working notes kept locally, not published
 brief.md
 todo.md
+
+# Vercel project link (local)
+.vercel/

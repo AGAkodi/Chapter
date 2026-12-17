@@ -4,7 +4,8 @@ Chapter is a Gno.land realm for small-organisation elections: student unions, de
 
 Each election renders as a plain Markdown page in gnoweb that anyone can read, screenshot and print.
 
-- Realm: `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2` (Onyx testnet, `onyx-1`; the first version, without named candidates, stays at `chapter`). Deploy steps: [docs/deploy.md](docs/deploy.md)
+- Mainnet realm: `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter` (`gnoland-1`), live at https://gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter
+- Testnet realm: `gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2` (Onyx testnet, `onyx-1`; the first version, without named candidates, stays at `chapter`). Deploy steps: [docs/deploy.md](docs/deploy.md)
 - Pure package: `gno.land/p/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/electionlogic`
 - Live pages: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2
 - Ballot helper: https://chapter-gnome.vercel.app/helper.html (landing page: https://chapter-gnome.vercel.app/)

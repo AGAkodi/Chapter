@@ -12,6 +12,7 @@ Election rules for small organisations, enforced by a Gno.land realm: fixed time
 
 ## Links
 
+- Mainnet realm: https://gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter
 - Repository: https://github.com/AGAkodi/Chapter
 - Live realm on Onyx testnet: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2
 - Certified demo election: https://onyx.testnets.gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter/v2:org/chapter-demo/e/5
@@ -21,7 +22,6 @@ Election rules for small organisations, enforced by a Gno.land realm: fixed time
 
 ## Details
 
-(When mainnet is live, put these two lines first:)
 Mainnet deployment link: https://gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter
 Mainnet realm or package path: gno.land/r/g1knxnvg0h96mzt62n3j75tmja2gx0njj04ua4mp/chapter
 

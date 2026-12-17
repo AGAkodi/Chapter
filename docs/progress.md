@@ -9,3 +9,8 @@
 - Done: Run an election page, new logo and favicons, demo video script and a 1:47 demo video (kept outside the repo, in `video/`). Final sweep: gno fmt, lint and tests clean; web tests 124 passed; local end-to-end election passed with five attacks refused; live site and Onyx pages load; README links checked; git history has no secrets.
 - Next: upload the demo video and add its link to the README and DoraHacks; submit on DoraHacks before Wed 16 Dec 01:00 UTC; deploy to mainnet with the testnet key before Fri 18 Dec 01:00 UTC and add the two mainnet lines.
 - Blocked: mainnet deploy needs Monarch's funded key. Real Adena behaviour (returned election number, refusal display) is not yet checked in a real browser.
+
+## 2026-12-17
+- Done: deployed to mainnet (gnoland-1). Mainnet stores new packages inert until an approver enables them; electionlogic went live at 00:47 UTC and chapter at 01:47 UTC. Deposit about 10.3 GNOT.
+- Next: add the two mainnet lines on DoraHacks.
+- Blocked: nothing.
